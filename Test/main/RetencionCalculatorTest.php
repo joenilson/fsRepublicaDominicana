@@ -61,4 +61,14 @@ final class RetencionCalculatorTest extends TestCase
             $this->assertGreaterThan(0, $porcentaje);
         }
     }
+
+    public function testIrpfDeLineaConvertidoDesdeRetencionDeItbis(): void
+    {
+        $this->assertTrue(RetencionCalculator::isItbisLineIrpf(30, 18, 5.4));
+        $this->assertTrue(RetencionCalculator::isItbisLineIrpf(100, 18, 18));
+        $this->assertTrue(RetencionCalculator::isItbisLineIrpf(30, 16, 4.8));
+        $this->assertFalse(RetencionCalculator::isItbisLineIrpf(30, 18, 30));
+        $this->assertFalse(RetencionCalculator::isItbisLineIrpf(30, 18, 0));
+        $this->assertFalse(RetencionCalculator::isItbisLineIrpf(30, 0, 0));
+    }
 }

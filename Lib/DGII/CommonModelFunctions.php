@@ -20,6 +20,7 @@ namespace FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\EstadoDocumento;
+use FacturaScripts\Dinamic\Model\Retencion;
 
 class CommonModelFunctions
 {
@@ -36,6 +37,38 @@ class CommonModelFunctions
         $document->tipocomprobante = $ncfRangoToUse->tipocomprobante;
         $ncfRangoToUse->correlativo++;
         return $ncfRangoToUse->save();
+    }
+
+    /**
+     * Devuelve a la línea el código de la retención de ITBIS del cliente o proveedor.
+     *
+     * El plugin guarda la retención de ITBIS como porcentaje sobre el neto (30 % del ITBIS al 18 % = 5.4 %) y
+     * FacturaScripts, al validar la línea, borra el código de retención porque no coincide con ese porcentaje.
+     * Sin el código, la contabilidad busca una retención del 5.4 % y no genera el asiento. Se llama desde el
+     * gancho test de las líneas de factura, que corre después de esa comprobación del núcleo.
+     *
+     * @param \FacturaScripts\Core\Model\Base\BusinessDocumentLine $line
+     */
+    public static function restoreItbisRetention($line): void
+    {
+        if (false === empty($line->codretencion) || (float)$line->irpf <= 0.0) {
+            return;
+        }
+
+        $document = $line->getDocument();
+        $subject = $document->exists() ? $document->getSubject() : null;
+        if (null === $subject || empty($subject->codretencion)) {
+            return;
+        }
+
+        $retention = new Retencion();
+        if (false === $retention->load($subject->codretencion) || $retention->rdtipo !== RetencionCalculator::TIPO_ITBIS) {
+            return;
+        }
+
+        if (RetencionCalculator::isItbisLineIrpf((float)$retention->porcentaje, (float)$line->iva, (float)$line->irpf)) {
+            $line->codretencion = $retention->codretencion;
+        }
     }
 
     /**

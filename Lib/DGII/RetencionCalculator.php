@@ -79,6 +79,24 @@ class RetencionCalculator
     }
 
     /**
+     * Indica si el porcentaje guardado en la línea (irpf) es el que sale de convertir una retención de ITBIS.
+     * FacturaScripts borra el código de retención de la línea cuando su porcentaje no coincide con el irpf,
+     * y sin ese código la contabilidad no encuentra la retención (busca una del 5.4 % en vez de RETEN30).
+     *
+     * @param float $porcentaje  porcentaje de la retención de ITBIS (30, 100)
+     * @param float $ivaLinea    porcentaje de ITBIS de la línea
+     * @param float $irpfLinea   porcentaje guardado en la línea
+     */
+    public static function isItbisLineIrpf(float $porcentaje, float $ivaLinea, float $irpfLinea): bool
+    {
+        if ($irpfLinea <= 0.0) {
+            return false;
+        }
+
+        return abs(self::lineIrpf(self::TIPO_ITBIS, $porcentaje, $ivaLinea) - $irpfLinea) < 0.0001;
+    }
+
+    /**
      * Reparte el total retenido del documento según el tipo de retención.
      *
      * @return array{itbis: float, isr: float, tipoisr: string|null}

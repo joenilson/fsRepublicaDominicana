@@ -29,10 +29,13 @@ use FacturaScripts\Dinamic\Model\Join\FiscalReport606;
 use FacturaScripts\Dinamic\Model\Join\FiscalReport607;
 use FacturaScripts\Dinamic\Model\Join\FiscalReport608;
 use FacturaScripts\Dinamic\Model\NCFRango;
+use FacturaScripts\Dinamic\Model\Partida;
 use FacturaScripts\Dinamic\Model\PedidoCliente;
 use FacturaScripts\Dinamic\Model\PedidoProveedor;
 use FacturaScripts\Dinamic\Model\Producto;
 use FacturaScripts\Dinamic\Model\Proveedor;
+use FacturaScripts\Dinamic\Model\Retencion;
+use FacturaScripts\Dinamic\Model\Subcuenta;
 
 if (PHP_SAPI !== 'cli') {
     exit('Solo por línea de comandos.');
@@ -373,6 +376,55 @@ function emit($doc): bool
     return $doc->save();
 }
 
+/**
+ * Revisa el asiento de una factura con retención: que exista, que cuadre y que lleve lo retenido en la subcuenta de
+ * la retención (ventas: debe de codsubcuentaret; compras: haber de codsubcuentaacr). Si la instalación no tiene
+ * subcuenta para la retención (ni en la retención ni como cuenta especial IRPF/IRPFPR) es un aviso de configuración,
+ * no una falla del plugin.
+ */
+function checkRetentionEntry(ReleaseSuite $s, $doc, string $codretencion, bool $isSale): void
+{
+    $doc->loadFromCode($doc->id());
+    $retention = new Retencion();
+    $retention->load($codretencion);
+    $expected = (string)($isSale ? $retention->codsubcuentaret : $retention->codsubcuentaacr);
+    $special = $isSale ? 'IRPF' : 'IRPFPR';
+    $where = [Where::eq('codejercicio', $doc->codejercicio)];
+    $where[] = empty($expected) ? Where::eq('codcuentaesp', $special) : Where::eq('codsubcuenta', $expected);
+    $configured = (new Subcuenta())->loadWhere($where);
+    $field = $isSale ? 'subcuenta de ventas' : 'subcuenta de compras';
+
+    if (empty($doc->idasiento)) {
+        if ($configured) {
+            $s->check(false, "La factura con $codretencion tiene asiento contable");
+        } else {
+            $s->warn(false, "Sin asiento: $codretencion no tiene $field en el ejercicio {$doc->codejercicio} ni cuenta especial $special (configuración contable, ver Errores comunes)");
+        }
+        return;
+    }
+
+    $debe = $haber = $retenido = 0.0;
+    $codes = [];
+    foreach (Partida::all([Where::eq('idasiento', $doc->idasiento)], [], 0, 1000) as $p) {
+        $debe += (float)$p->debe;
+        $haber += (float)$p->haber;
+        if (empty($expected) || $p->codsubcuenta === $expected) {
+            $amount = (float)($isSale ? $p->debe : $p->haber);
+            if (empty($expected) && abs($amount - (float)$doc->totalirpf) >= 0.01) {
+                continue;
+            }
+            $retenido += $amount;
+            $codes[] = $p->codsubcuenta;
+        }
+    }
+    $s->check(abs($debe - $haber) < 0.01, sprintf('Asiento %s cuadrado (debe %.2f = haber %.2f)', $doc->idasiento, $debe, $haber));
+    $where = $expected ?: ('cuenta especial ' . $special);
+    $s->check(abs($retenido - (float)$doc->totalirpf) < 0.01, sprintf(
+        'Retención %.2f en el %s de %s (obtenido %.2f en %s)',
+        (float)$doc->totalirpf, $isSale ? 'debe' : 'haber', $where, $retenido, implode(', ', array_unique($codes)) ?: 'ninguna'
+    ));
+}
+
 /** Rangos de NCF necesarios; se crean o se amplían si faltan o les quedan pocos números. */
 function ensureRanges(): void
 {
@@ -570,6 +622,9 @@ $s->step('C10', 'Compra con retención de ITBIS 30 %', function (ReleaseSuite $s
     $s->check(abs($fp->rdtotalretitbis - 270.0) < 0.01, "ITBIS retenido = 30 % del ITBIS = 270.00 (obtenido {$fp->rdtotalretitbis})");
     $s->check(abs($fp->rdtotalretisr) < 0.01, 'Sin retención de ISR');
     $s->check(abs($fp->total - 5630.0) < 0.01, "Total = 5,900.00 − 270.00 = 5,630.00 (obtenido {$fp->total})");
+    $codret = $fp->getLines()[0]->codretencion ?? '';
+    $s->check($codret === 'RETEN30', "La línea conserva la retención RETEN30 para la contabilidad (obtenido '$codret')");
+    checkRetentionEntry($s, $fp, 'RETEN30', false);
     $s->doc('FacturaProveedor', $fp);
     $s->ctx['fprovret30'] = $fp;
 }, ['mercancia']);
@@ -582,6 +637,7 @@ $s->step('C11', 'Compra de servicios con retención de ISR (honorarios 10 %)', f
     $s->check($fp->rdtiporetisr === '2', "Tipo de retención en ISR = 2 (honorarios), obtenido '{$fp->rdtiporetisr}'");
     $s->check(abs($fp->rdtotalretitbis) < 0.01, 'Sin retención de ITBIS');
     $s->check(abs($fp->total - 10800.0) < 0.01, "Total = 11,800.00 − 1,000.00 = 10,800.00 (obtenido {$fp->total})");
+    checkRetentionEntry($s, $fp, 'RETISR2', false);
     $s->doc('FacturaProveedor', $fp);
     $s->ctx['fprovisr'] = $fp;
 }, ['servicio']);
@@ -787,6 +843,9 @@ $s->step('V15', 'Venta con retención de ITBIS 100 %', function (ReleaseSuite $s
     $f = newSale($s, $cli, [[$s->ctx['mercancia']->referencia, 2, 1000.0, []]]);
     $s->check(abs($f->rdtotalretitbis - 360.0) < 0.01, "ITBIS retenido = 100 % del ITBIS = 360.00 (obtenido {$f->rdtotalretitbis})");
     $s->check(abs($f->total - 2000.0) < 0.01, "Total = 2,360.00 − 360.00 = 2,000.00 (obtenido {$f->total})");
+    $codret = $f->getLines()[0]->codretencion ?? '';
+    $s->check($codret === 'RETEN100', "La línea conserva la retención RETEN100 para la contabilidad (obtenido '$codret')");
+    checkRetentionEntry($s, $f, 'RETEN100', true);
     $s->doc('FacturaCliente', $f);
     $s->ctx['fvtaret100'] = $f;
 }, ['mercancia']);
@@ -807,6 +866,7 @@ $s->step('V16', 'Venta de servicios con retención de ISR (honorarios 10 %)', fu
         $prod->esservicio ? $servicios += $line->pvptotal : $bienes += $line->pvptotal;
     }
     $s->check(abs($servicios - 5000.0) < 0.01 && abs($bienes) < 0.01, "Clasificación de la venta: servicios 5,000.00 y bienes 0.00 (obtenido $servicios / $bienes)");
+    checkRetentionEntry($s, $f, 'RETISR2', true);
     $s->doc('FacturaCliente', $f);
     $s->ctx['fvtaret10'] = $f;
 }, ['servicio']);

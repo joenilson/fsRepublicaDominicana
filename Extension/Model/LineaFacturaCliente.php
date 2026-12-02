@@ -105,4 +105,15 @@ class LineaFacturaCliente
             $this->rdtaxcodfirstplate = null;
         };
     }
+
+    /**
+     * Conserva el código de la retención de ITBIS en la línea para que la factura se pueda contabilizar.
+     */
+    public function test(): Closure
+    {
+        return function () {
+            CommonModelFunctions::restoreItbisRetention($this);
+            return true;
+        };
+    }
 }
