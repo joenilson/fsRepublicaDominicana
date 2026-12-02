@@ -2,3 +2,13 @@
 docs/
 docs-tools/
 Test/release/
+# Archivos de desarrollo (asistentes, IDE, documentación y lint)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+nbproject/
+*.code-workspace
+mkdocs.yml
+requirements-docs.txt
+eslint.config.mjs
+phpcs.xml
