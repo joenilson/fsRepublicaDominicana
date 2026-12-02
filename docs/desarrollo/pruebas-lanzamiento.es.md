@@ -22,8 +22,8 @@ release.
 | C07 | Pago de la factura de compra | Recibos pagados y factura marcada como pagada |
 | C08 | Nota de crédito de compra | Total negativo y referencia a la factura original |
 | C09 | Compra con impuestos adicionales | ISC de cigarrillos (535.10 + 200.00 ad valorem) y CDT del 2 % en un servicio |
-| C10 | Compra con retención de ITBIS 30 % | ITBIS retenido 270.00 y total 5,630.00 |
-| C11 | Compra de servicios con retención de ISR | Honorarios 10 %: 1,000.00 retenidos, tipo 2, total 10,800.00 |
+| C10 | Compra con retención de ITBIS 30 % | ITBIS retenido 270.00, total 5,630.00; la línea conserva RETEN30 y el asiento lleva 270.00 al haber de la subcuenta de compras de la retención |
+| C11 | Compra de servicios con retención de ISR | Honorarios 10 %: 1,000.00 retenidos, tipo 2, total 10,800.00; asiento con la retención en la subcuenta de compras |
 | C12 | Nota de crédito de compra por importe | Línea sin producto de −200.00, NCF B04 y referencia a la factura |
 | C13 | Nota de débito de compra por importe | Línea sin producto de 150.00, NCF B03 y referencia a la factura |
 | V01 | Cliente consumidor final | Tipo de comprobante por defecto 02 |
@@ -40,8 +40,8 @@ release.
 | V12 | Nota de débito de venta | NCF B03, total positivo, referencia a la factura |
 | V13 | Anulación de factura con valor fiscal | Estado «Anulada» |
 | V14 | Venta con impuestos adicionales | ISC de cigarrillos y propina legal del 10 % en un servicio (935.10 en total) |
-| V15 | Venta con retención de ITBIS 100 % | ITBIS retenido 360.00 y total 2,000.00 |
-| V16 | Venta de servicios con retención de ISR | 500.00 retenidos, tipo 2, y clasificación en servicios |
+| V15 | Venta con retención de ITBIS 100 % | ITBIS retenido 360.00, total 2,000.00; la línea conserva RETEN100 y el asiento lleva 360.00 al debe de la subcuenta de ventas de la retención |
+| V16 | Venta de servicios con retención de ISR | 500.00 retenidos, tipo 2, clasificación en servicios y asiento con la retención en la subcuenta de ventas |
 | V17 | Nota de crédito de venta por importe | Línea sin producto de −500.00, NCF B04, asiento y referencia a la factura |
 | V18 | Nota de débito de venta por importe | Línea sin producto de 300.00, NCF B03 y referencia a la factura |
 | V19 | Controles de la nota de crédito de venta | Se rechaza el importe positivo, el mayor que la factura y el que, sumado a otras notas, la supera |
@@ -55,6 +55,12 @@ Un caso puede terminar en cuatro estados: **OK**, **FALLA** (impide publicar), *
 sistema que no impide publicar, pero queda en el informe; pasa a OK cuando se corrige) y **omitido**. Un caso se marca
 **omitido** si el caso del que depende falló, para no llenar el informe de errores en cadena. Los totales esperados salen de los precios y cantidades fijos de la suite, así que un cambio en el cálculo de
 impuestos o de divisas rompe el caso correspondiente.
+
+Los casos con retención (C10, C11, V15 y V16) revisan además el **asiento contable**: que exista, que cuadre y que
+lleve lo retenido en la subcuenta de la retención. Si la instalación no tiene subcuenta para la retención (ni en
+**Contabilidad → Retenciones** ni como cuenta especial `IRPF`/`IRPFPR`), el caso queda en **ADVERTENCIA** en lugar de
+FALLA, porque es configuración contable y no un error del plugin. Ver
+[errores comunes](../referencia/errores-comunes.md#la-factura-con-retencion-se-guarda-pero-no-se-contabiliza).
 
 ## Ejecución con Docker o Podman (recomendada)
 

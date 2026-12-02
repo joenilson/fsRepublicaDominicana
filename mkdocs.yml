@@ -82,6 +82,7 @@ plugins:
             Códigos de modificación: Modification codes
             Otros catálogos: Other catalogs
             Limitaciones: Limitations
+            Errores comunes: Common errors
             Desarrollo: Development
             Pruebas de lanzamiento: Release tests
             Cómo se genera esta documentación: How this documentation is built
@@ -109,6 +110,7 @@ nav:
       - Códigos de modificación: referencia/codigos-modificacion.md
       - Otros catálogos: referencia/catalogos.md
       - Limitaciones: referencia/limitaciones.md
+      - Errores comunes: referencia/errores-comunes.md
   - Desarrollo:
       - Cómo se genera esta documentación: desarrollo/documentacion.md
       - JavaScript del plugin: desarrollo/javascript.md

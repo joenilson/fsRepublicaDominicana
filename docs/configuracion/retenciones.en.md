@@ -101,4 +101,7 @@ The **DGII TXT file** includes this data. Review it against the official templat
 - **The 607 withholding date is the invoice date.** The DGII asks for the date the third party withheld.
 - **Earlier invoices.** Invoices saved before this version do not have the ISR/ITBIS split stored, and the ITBIS
   ones were calculated on the net amount. Review them with your accountant.
+- **Accounting.** For an invoice with a withholding to get its accounting entry, each withholding needs its sales
+  and purchase subaccounts (or the fiscal year's `IRPF` and `IRPFPR` special accounts). See
+  [common errors](../referencia/errores-comunes.md#the-invoice-with-a-withholding-is-saved-but-not-posted-to-accounting).
 - Confirm with your accountant which withholding applies to each operation.

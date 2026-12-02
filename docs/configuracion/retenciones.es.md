@@ -100,4 +100,7 @@ El **TXT para la DGII** incluye estos datos. Revíselo con la plantilla oficial 
 - **La fecha de retención del 607 es la fecha de la factura.** La DGII pide la fecha en que el tercero retuvo.
 - **Facturas anteriores.** Las facturas guardadas antes de esta versión no tienen guardado el reparto de ISR e ITBIS,
   y las de ITBIS se calcularon sobre el neto. Revíselas con su contador.
+- **Contabilidad.** Para que la factura con retención genere su asiento, cada retención necesita su subcuenta de
+  ventas y de compras (o las cuentas especiales `IRPF` e `IRPFPR` del ejercicio). Ver
+  [errores comunes](../referencia/errores-comunes.md#la-factura-con-retencion-se-guarda-pero-no-se-contabiliza).
 - Confirme con su contador qué retención corresponde a cada operación.
