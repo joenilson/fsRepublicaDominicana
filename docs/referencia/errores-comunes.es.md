@@ -32,6 +32,9 @@ Si no encuentra ninguna de las dos, no genera el asiento.
 - **Recomendado:** abra cada retención que use (`RETEN30`, `RETEN100`, `RETISR1`…`RETISR9` o las suyas) e indique la
   subcuenta de ventas y la de compras. Así el ITBIS retenido y el ISR retenido quedan en subcuentas separadas, que es
   como se declaran (IT-1 e IR-17).
+    - Las retenciones de ISR del plugin (`RETISR1`…`RETISR9`) toman solas `01040001` (ventas) y `02010609`
+      (compras) al instalar o actualizar el plugin, si esas subcuentas existen y la retención no tiene otra. Si las
+      crea después, pulse *Reconstruir* en **Administrador → Plugins**.
 - **Alternativa:** marque en el plan contable del ejercicio una cuenta con la cuenta especial `IRPF` y otra con
   `IRPFPR`. Todas las retenciones sin subcuenta propia irán a esas cuentas.
 

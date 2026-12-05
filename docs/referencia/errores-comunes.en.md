@@ -32,6 +32,9 @@ If it finds neither, no entry is created.
 - **Recommended:** open every withholding you use (`RETEN30`, `RETEN100`, `RETISR1`…`RETISR9` or your own) and set
   the sales and purchase subaccounts. That keeps withheld ITBIS and withheld ISR in separate subaccounts, the way
   they are filed (IT-1 and IR-17).
+    - The plugin's ISR withholdings (`RETISR1`…`RETISR9`) get `01040001` (sales) and `02010609` (purchases)
+      automatically when the plugin is installed or updated, if those subaccounts exist and the withholding has no
+      other one. If you create them later, press *Rebuild* in **Admin → Plugins**.
 - **Alternative:** in the fiscal year's chart of accounts, mark one account with the special account `IRPF` and
   another with `IRPFPR`. Every withholding without its own subaccount goes there.
 

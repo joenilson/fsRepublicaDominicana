@@ -46,6 +46,11 @@ El plugin agrega estas retenciones de ISR, con el **código del formato 606** (*
 Los porcentajes salen de la guía *Retenciones de ISR e ITBIS* de la DGII (julio 2025). Hay otras retenciones de ISR
 (por ejemplo 2 % por servicios técnicos o 27 % de remesas al exterior) que puede crear usted mismo.
 
+Al instalar o actualizar el plugin, las retenciones `RETISR1`…`RETISR9` que no tengan subcuenta reciben la
+subcuenta de ventas `01040001` (ISR retenido por clientes) y la de compras `02010609` (retención ISR a terceros por
+pagar), siempre que esas subcuentas existan en el plan contable. Si usted ya les puso otra subcuenta, no se cambia.
+Ver [errores comunes](../referencia/errores-comunes.md#la-factura-con-retencion-se-guarda-pero-no-se-contabiliza).
+
 !!! note "Quién debe retener"
     Según la DGII, solo las personas jurídicas, los negocios de único dueño y las entidades públicas actúan como
     agentes de retención. Una persona física que no sea negocio de único dueño no retiene el ISR.

@@ -32,6 +32,12 @@ class RetencionesDGII
     /** Retenciones de ITBIS que ya existen en el catálogo de FacturaScripts. */
     public const ITBIS = ['RETEN30', 'RETEN100'];
 
+    /** Subcuenta del plan de República Dominicana para el ISR que le retienen los clientes (activo). */
+    public const SUBCUENTA_ISR_VENTAS = '01040001';
+
+    /** Subcuenta del plan de República Dominicana para el ISR retenido a terceros por pagar (IR-17). */
+    public const SUBCUENTA_ISR_COMPRAS = '02010609';
+
     /**
      * código, descripción, porcentaje sobre el neto, código DGII del tipo de retención en ISR
      *
@@ -52,9 +58,9 @@ class RetencionesDGII
     }
 
     /**
-     * Marca como ITBIS las retenciones RETEN30 y RETEN100 y agrega las de ISR que falten. No modifica
-     * las retenciones existentes (salvo el tipo de las de ITBIS), así que es seguro ejecutarlo en cada
-     * actualización.
+     * Marca como ITBIS las retenciones RETEN30 y RETEN100, agrega las de ISR que falten y les asigna las
+     * subcuentas de ISR del plan de República Dominicana. No cambia el resto de datos de las retenciones
+     * existentes, así que es seguro ejecutarlo en cada actualización.
      */
     public static function install(): void
     {
@@ -74,6 +80,35 @@ class RetencionesDGII
             $db->exec('INSERT INTO retenciones (codretencion, descripcion, porcentaje, activa, rdtipo, rdtipoisr) VALUES ('
                 . $db->var2str($codigo) . ', ' . $db->var2str($descripcion) . ', ' . (float)$porcentaje
                 . ", true, 'ISR', " . $db->var2str($tipoIsr) . ');');
+        }
+
+        self::assignIsrSubaccounts($db);
+    }
+
+    /**
+     * Pone a las retenciones de ISR del catálogo la subcuenta de ventas y la de compras del plan de
+     * República Dominicana, pero solo:
+     * - si la retención no tiene ya subcuenta (no pisa lo que haya configurado el usuario), y
+     * - si la subcuenta existe en algún ejercicio. Si el plan no la tiene, la retención se queda sin
+     *   subcuenta y FacturaScripts sigue usando las cuentas especiales IRPF / IRPFPR.
+     */
+    protected static function assignIsrSubaccounts(DataBase $db): void
+    {
+        if (!$db->tableExists('subcuentas')) {
+            return;
+        }
+
+        $codes = implode(',', array_map(fn(array $row) => $db->var2str($row[0]), self::isr()));
+        $columns = [
+            'codsubcuentaret' => self::SUBCUENTA_ISR_VENTAS,
+            'codsubcuentaacr' => self::SUBCUENTA_ISR_COMPRAS,
+        ];
+        foreach ($columns as $column => $subaccount) {
+            $value = $db->var2str($subaccount);
+            $db->exec('UPDATE retenciones SET ' . $column . ' = ' . $value
+                . ' WHERE codretencion IN (' . $codes . ')'
+                . ' AND (' . $column . ' IS NULL OR ' . $column . " = '')"
+                . ' AND EXISTS (SELECT 1 FROM subcuentas WHERE codsubcuenta = ' . $value . ');');
         }
     }
 }

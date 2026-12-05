@@ -46,6 +46,12 @@ The plugin adds these ISR withholdings with the **606 format code** (*Tipo de Re
 The percentages come from the DGII guide *Retenciones de ISR e ITBIS* (July 2025). There are other ISR withholdings
 (for example 2 % on technical services or 27 % on remittances abroad) that you can create yourself.
 
+When the plugin is installed or updated, the `RETISR1`…`RETISR9` withholdings that have no subaccount get the sales
+subaccount `01040001` (ISR withheld by customers) and the purchase subaccount `02010609` (ISR withheld from third
+parties, payable), as long as those subaccounts exist in the chart of accounts. If you already set another
+subaccount, it is not changed. See
+[common errors](../referencia/errores-comunes.md#the-invoice-with-a-withholding-is-saved-but-not-posted-to-accounting).
+
 !!! note "Who must withhold"
     According to the DGII, only legal entities, sole-proprietor businesses and public entities act as withholding
     agents. An individual who is not a sole-proprietor business does not withhold ISR.
