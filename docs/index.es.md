@@ -25,6 +25,10 @@ impuestos adicionales (ISC, CDT, propina legal) y los reportes 606, 607 y 608 de
 3. [Rangos de NCF](configuracion/rangos.md): cargar las autorizaciones de la DGII.
 4. [Facturas de venta](facturas/ventas.md) y [de compra](facturas/compras.md).
 
+!!! tip "Novedades de la versión 1.40"
+    Las facturas con retención ya se contabilizan, pero hay que crear las subcuentas de retenciones en el plan
+    contable. Ver [versión 1.40](novedades/version-1-40.md).
+
 !!! info "Versión documentada"
     Esta documentación corresponde al plugin **1.40** sobre FacturaScripts **2026.8**.
     Las capturas se generan automáticamente contra una instalación limpia con datos sintéticos

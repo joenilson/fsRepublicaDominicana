@@ -28,6 +28,10 @@ and the DGII 606, 607 and 608 reports to FacturaScripts.
 3. [NCF ranges](configuracion/rangos.md): load your DGII authorizations.
 4. [Sales invoices](facturas/ventas.md) and [purchase invoices](facturas/compras.md).
 
+!!! tip "What's new in version 1.40"
+    Invoices with a withholding are now posted to accounting, but the withholding subaccounts must be created in
+    the chart of accounts. See [version 1.40](novedades/version-1-40.md).
+
 !!! info "Documented version"
     This documentation covers plugin **1.40** on FacturaScripts **2026.8**.
 

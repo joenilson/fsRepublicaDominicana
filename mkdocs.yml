@@ -63,6 +63,8 @@ plugins:
           nav_translations:
             Inicio: Home
             Instalación: Installation
+            Novedades: What's new
+            "Versión 1.40: retenciones": "Version 1.40: withholdings"
             Configuración: Configuration
             Configuración inicial: Initial setup
             Rangos de NCF: NCF ranges
@@ -91,6 +93,8 @@ plugins:
 nav:
   - Inicio: index.md
   - Instalación: instalacion.md
+  - Novedades:
+      - "Versión 1.40: retenciones": novedades/version-1-40.md
   - Configuración:
       - Configuración inicial: configuracion/inicial.md
       - Rangos de NCF: configuracion/rangos.md
