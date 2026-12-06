@@ -1,8 +1,8 @@
-# fsRepublicaDominicana 1.40 (en desarrollo)
+# fsRepublicaDominicana 1.40
 
-Todo lo anterior está en el [changelog de la 1.39](CHANGELOG-1.39.md).
+Localización contable y fiscal para República Dominicana. Esta versión asigna solas las subcuentas de las retenciones de ISR. Todo lo anterior está en el [changelog de la 1.39](CHANGELOG-1.39.md).
 
-**Requisitos:** FacturaScripts 2026 o superior y PHP 8.2 o superior.
+**Requisitos:** FacturaScripts 2026 o superior y PHP 8.2 o superior. Probado en FacturaScripts 2026.8.
 
 > **Importante al actualizar:** pulse *Reconstruir* en Administrador → Plugins.
 
