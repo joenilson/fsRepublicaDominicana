@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pruebas de lanzamiento de fsRepublicaDominicana: ejecuta los casos y deja las evidencias.
 #
-# Variables:
+# Variables (también se pueden poner en Test/release/.env.local, ver env.example):
 #   RELEASE_TESTS_CONFIRM=yes   obligatoria: la suite ESCRIBE datos en la base de datos de FS_FOLDER
 #   FS_FOLDER                   carpeta de la instalación de FacturaScripts con el plugin activo
 #   FS_URL                      URL de esa instalación (p. ej. http://localhost/~usuario/fs2025beta)
@@ -13,6 +13,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN="$(cd "$HERE/../.." && pwd)"
+source "$HERE/load-env.sh"
 : "${FS_FOLDER:?Indique FS_FOLDER (instalación de FacturaScripts de pruebas)}"
 : "${FS_URL:?Indique FS_URL (URL de esa instalación)}"
 PHP_BIN="${PHP_BIN:-php}"

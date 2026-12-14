@@ -24,3 +24,6 @@ docs-tools/screenshots/node_modules/
 Test/release/evidencias/
 
 /Test/release/run-local.sh
+
+# Credenciales locales de las pruebas de lanzamiento
+Test/release/.env.local

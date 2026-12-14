@@ -62,6 +62,28 @@ lleve lo retenido en la subcuenta de la retención. Si la instalación no tiene 
 FALLA, porque es configuración contable y no un error del plugin. Ver
 [errores comunes](../referencia/errores-comunes.md#la-factura-con-retencion-se-guarda-pero-no-se-contabiliza).
 
+## Usuario, clave e instalación de pruebas
+
+Para no escribir las variables en cada corrida, copie `Test/release/env.example` como `Test/release/.env.local` y
+ponga sus valores:
+
+```bash
+cp Test/release/env.example Test/release/.env.local
+```
+
+```ini
+FS_FOLDER=/ruta/a/facturascripts
+FS_URL=http://localhost/facturascripts
+FS_USER=admin
+FS_PASS=clave
+```
+
+`run-local.sh`, `run-docker.sh` y `run.sh` cargan ese archivo al empezar. Una variable indicada en el comando tiene
+prioridad sobre el archivo (por ejemplo `FS_PASS=otra Test/release/run-local.sh`). Para usar otro archivo, indíquelo
+en `RELEASE_ENV_FILE`.
+
+`.env.local` está en `.gitignore` y `Test/release/` no va en el ZIP del plugin, así que las claves no se publican.
+
 ## Ejecución con Docker o Podman (recomendada)
 
 ```bash

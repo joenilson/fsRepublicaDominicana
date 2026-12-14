@@ -5,7 +5,7 @@
 # Hace: levanta MySQL + FacturaScripts, instala sin asistente, copia el plugin, lo activa, corre los
 # casos dentro del contenedor y genera capturas, PDF e informe contra http://127.0.0.1:$FS_PORT.
 #
-# Variables (todas opcionales):
+# Variables (todas opcionales; también se pueden poner en Test/release/.env.local, ver env.example):
 #   CONTAINER_ENGINE  docker o podman           (por defecto: el primero que responda)
 #   FS_TAG            etiqueta de la imagen     (latest; beta para la última beta; o 2026.65)
 #   FS_PORT           puerto local              (8090)
@@ -18,6 +18,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN="$(cd "$HERE/../.." && pwd)"
+source "$HERE/load-env.sh"
 COMPOSE_FILE="$HERE/docker/docker-compose.yml"
 export FS_PORT="${FS_PORT:-8090}"
 export FS_TAG="${FS_TAG:-latest}"
