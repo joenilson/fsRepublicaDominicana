@@ -14,7 +14,7 @@
 | T12 | probada | 2 | Test/main 401/401. JS sin ejecutar: lo comprueba T14 en el navegador |
 | T13 | documentada | 1 | |
 | T14 | documentada | 2 | Retomada por límite de turnos. Comprobado en navegador: a) a d). Dejó notas de prueba en fs2025beta |
-| T15 | en curso | 1 | |
+| T15 | hecha | 1 | APTA en `a6c5442`. Informe en specs/auditorias/1.42.md. Dos bajas abiertas (ya en 1.41), las decide Joe |
 | T16 | hecha | 1 | Aprobada por Joe (D4). El guardián bloqueó dos órdenes del tester a las 12:10 (fuera de rol) |
 | T17 | hecha | 1 | Aprobada por Joe (D5) |
 
