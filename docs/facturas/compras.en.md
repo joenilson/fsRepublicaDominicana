@@ -30,6 +30,15 @@ Receipts **11** (purchases), **13** (minor expenses), **41** and **43** (electro
 own company when buying from someone who does not provide a receipt. For those the plugin **generates the NCF** from
 your [ranges](../configuracion/rangos.md), as in sales.
 
+The range is the one of the invoice's company. Depending on what the invoice already has and the type you choose:
+
+- **New invoice:** takes the next number of the range for the type. An NCF typed by hand is ignored.
+- **Saving again with the same type:** keeps the saved number and expiry date. It does not use another number, even if
+  the range is exhausted, inactive or deleted. If the saved invoice had no number, it takes the next one in the range.
+- **Changing to another of these types (11, 13, 41 or 43):** takes the next number of the new type's range. The previous
+  number is not reused; ask your accountant how to handle the number left unused.
+- **Changing to a supplier type:** does not use a range. Type the NCF shown on the receipt.
+
 ## Reports
 
 Invoice data feeds the [606 report](../reportes/fiscales.md): it separates services from goods using the product's

@@ -57,6 +57,17 @@ invoice whose receipt type has no active range for the invoice's company.
 Create or enable the range in **NCF ranges** for that company and type, with numbers left and a valid expiry date.
 See [NCF ranges](../configuracion/rangos.md).
 
+The company that counts is the invoice's one, the one of the warehouse chosen on it. If the range exists but belongs to
+another company, the NCF master does not show which company each range belongs to: load the range with a user assigned to the invoice's company.
+
+## The sale is not saved because the NCF already exists
+
+A sales invoice is not saved if its NCF is already used by another invoice of the same company. It happens when a
+range's current sequence points to a number an earlier invoice already used, for example after loading a new range.
+
+Check the range's sequence for that company and adjust it to the next free number. Two different companies can have the
+same number. See [NCF ranges](../configuracion/rangos.md#several-companies-in-one-installation).
+
 ## The credit or debit note cannot be saved
 
 | Message | What to fix |
