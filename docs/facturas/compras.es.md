@@ -30,6 +30,15 @@ Los comprobantes **11** (compras), **13** (gastos menores), **41** y **43** (equ
 su propia empresa al comprar a quien no entrega comprobante. Para esos el plugin **genera el NCF** desde sus
 [rangos](../configuracion/rangos.md), igual que en ventas.
 
+El rango es el de la empresa de la factura. Según lo que ya tenga la factura y el tipo que elija:
+
+- **Factura nueva:** toma el siguiente número del rango del tipo. Un NCF que escriba a mano se ignora.
+- **Volver a guardar con el mismo tipo:** conserva el número y el vencimiento guardados. No consume otro número, aunque
+  el rango esté agotado, inactivo o borrado. Si la factura guardada no tenía número, toma el siguiente del rango.
+- **Cambiar a otro de estos tipos (11, 13, 41 o 43):** toma el siguiente número del rango del tipo nuevo. El número
+  anterior no se reutiliza; consulte con su contador cómo tratar el número que queda sin usar.
+- **Cambiar a un tipo del proveedor:** no consume rango. Escriba el NCF que indique el comprobante.
+
 ## Reportes
 
 Los datos de la factura alimentan el [reporte 606](../reportes/fiscales.md): separa servicios y bienes según el

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Copyright (C) 2019 joenilson.
+ * Copyright (C) 2019-2027 joenilson.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -24,7 +24,6 @@ namespace FacturaScripts\Plugins\fsRepublicaDominicana\Controller;
 use FacturaScripts\Core\Lib\ExtendedController\ListController;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\fsRepublicaDominicana\Model\NCFRango;
-use FacturaScripts\Core\Where;
 
 /**
  * Description of ListNCFRango
@@ -33,6 +32,14 @@ use FacturaScripts\Core\Where;
  */
 class ListNCFRango extends ListController
 {
+    public function execPreviousAction($action)
+    {
+        if ($action === 'ncf-rango-insert') {
+            $this->insertRangoAction();
+        }
+        return parent::execPreviousAction($action);
+    }
+
     public function getPageData(): array
     {
         $pageData = parent::getPageData();
@@ -42,16 +49,6 @@ class ListNCFRango extends ListController
         $pageData['icon'] = 'fa-solid fa-list';
         
         return $pageData;
-    }
-    
-    protected function createViews()
-    {
-        $this->addView('ListNCFRango', 'NCFRango');
-        $this->addSearchFields('ListNCFRango', ['tipocomprobante']);
-        $this->addOrderBy('ListNCFRango', ['tipocomprobante','correlativo'], 'tipocomprobante');
-        
-        $this->setSettings('ListNCFRango', 'modalInsert', 'ncf-rango-insert');
-        $this->setCustomWidgetValues('ListNCFRango');
     }
 
     public function setCustomWidgetValues($viewName)
@@ -67,54 +64,48 @@ class ListNCFRango extends ListController
         }
     }
 
+    protected function createViews()
+    {
+        $this->addView('ListNCFRango', 'NCFRango');
+        $this->addSearchFields('ListNCFRango', ['tipocomprobante']);
+        $this->addOrderBy('ListNCFRango', ['tipocomprobante','correlativo'], 'tipocomprobante');
+        
+        $this->setSettings('ListNCFRango', 'modalInsert', 'ncf-rango-insert');
+        $this->setCustomWidgetValues('ListNCFRango');
+    }
+
     /**
-     * @throws \JsonException
+     * Crea un rango con los campos del modal, incluidos los que añadan las extensiones de la vista.
+     * La empresa, el usuario y la fecha de creación los pone el servidor.
      */
-    public function execPreviousAction($action)
+    private function insertRangoAction(): void
     {
-        switch ($action) {
-            case 'ncf-rango-insert':
-                $valueIdEmpresa = $this->request->request->get('idempresa');
-                $valueSerie = $this->request->request->get('serie_nueva');
-                $valueUsuarioCreacion = $this->request->request->get('usuariocreacion');
-                $valueFechaCreacion = $this->request->request->get('fechacreacion');
-                $data = $this->request->request->all();
-                $data['serie']=($this->inputExists($valueSerie))?$valueSerie:$data['serie'];
-                $data['idempresa']=($this->inputExists($valueIdEmpresa))?$valueIdEmpresa:$this->empresa->idempresa;
-                $data['usuariomodificacion']=($this->inputExists($valueFechaCreacion))?$this->user->nick:null;
-                $data['usuariocreacion']=($this->inputExists($valueUsuarioCreacion))
-                                        ?$valueUsuarioCreacion
-                                        :$this->user->nick;
-                $data['fechacreacion']=($this->inputExists($valueFechaCreacion))
-                                        ?$valueFechaCreacion
-                                        :\date('Y-m-d');
-                $rangoNuevo = new NCFRango();
-                $rangoNuevo->loadFromData($data);
-                $rangoNuevo->save();
-                Tools::log()->notice('Rango nuevo guardado exitosamente');
-                break;
-            case 'busca_correlativo':
-                $this->setTemplate(false);
-                $tipocomprobante = new NCFRango();
-                $where = [
-                    Where::eq('tipocomprobante', $_REQUEST['tipocomprobante']),
-                    Where::eq('idempresa', $this->empresa->idempresa),
-                    Where::eq('estado', 1)
-                ];
-                $comprobante = $tipocomprobante->all($where);
-                if ($comprobante) {
-                    echo json_encode(['existe' => $comprobante], JSON_THROW_ON_ERROR);
-                } else {
-                    echo json_encode(['existe' => false], JSON_THROW_ON_ERROR);
-                }
-                break;
+        if (false === $this->permissions->allowUpdate) {
+            Tools::log()->warning('not-allowed-modify');
+            return;
+        } elseif (false === $this->validateFormToken()) {
+            return;
         }
-        return parent::execPreviousAction($action);
-    }
 
-    private function inputExists($input): bool
-    {
-        return isset($input) and $input !== '';
-    }
+        $data = [];
+        foreach ($this->views['ListNCFRango']->getModals()['ncf-rango-insert']->columns as $column) {
+            $value = $this->request->request->get($column->widget->fieldname);
+            if (null !== $value) {
+                $data[$column->widget->fieldname] = $value;
+            }
+        }
+        $data['serie'] = $data['serie_nueva'] ?? null;
+        $data['idempresa'] = $this->empresa->idempresa;
+        $data['usuariocreacion'] = $this->user->nick;
+        $data['fechacreacion'] = \date('Y-m-d');
+        unset($data['serie_nueva'], $data['id']);
 
+        $rangoNuevo = new NCFRango();
+        $rangoNuevo->loadFromData($data);
+        if (false === $rangoNuevo->save()) {
+            Tools::log()->error('record-save-error');
+            return;
+        }
+        Tools::log()->notice('Rango nuevo guardado exitosamente');
+    }
 }

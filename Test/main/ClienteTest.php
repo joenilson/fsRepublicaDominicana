@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2025 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2025-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 class ClienteTest extends TestCase
 {
     use LogErrorsTrait;
+
     public static function setUpBeforeClass(): void
     {
         $listaCliente = new Cliente();
@@ -36,7 +37,7 @@ class ClienteTest extends TestCase
         $consumidorFinal->nombre = 'Razon Social';
         $consumidorFinal->direccion = 'Direccion';
         $consumidorFinal->telefono = 'Telefono';
-        $consumidorFinal->email = 'Email';
+        $consumidorFinal->email = 'cliente@example.com';
         $consumidorFinal->cuit = 'CI';
         $consumidorFinal->personafisica = true;
         $consumidorFinal->cifnif = '1234567890';
@@ -45,7 +46,9 @@ class ClienteTest extends TestCase
         $consumidorFinal->tipocomprobante = 'CI';
         $consumidorFinal->ncftipopago = 'CI';
         $consumidorFinal->regimeniva = 'General';
-        $this->assertTrue($consumidorFinal->save(), 'cliente-can-save');
+        $guardado = $consumidorFinal->save();
+        $mensajes = array_column(\FacturaScripts\Core\Base\MiniLog::read('', ['error', 'warning', 'critical']), 'message');
+        $this->assertTrue($guardado, 'cliente-can-save: ' . implode(' | ', $mensajes));
         $this->assertTrue($consumidorFinal->save(), 'cliente-cant-save');
         $this->assertNotNull($consumidorFinal->primaryColumnValue(), 'cliente-not-stored');
         $this->assertTrue($consumidorFinal->exists(), 'cliente-cant-persist');

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (C) 2020 Joe Zegarra.
+ * Copyright (C) 2020-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -21,7 +21,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Model;
 
-use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Core\Template\ModelClass;
 use FacturaScripts\Core\Template\ModelTrait;
@@ -36,29 +36,32 @@ use FacturaScripts\Core\Tools;
 class NCFTipoMovimiento extends ModelClass
 {
     use ModelTrait;
-    /**
-     * two digit string to identify the Payment Type
-     * sales|purchase 01|02 options
-     * @var string
-     */
-    public $tipomovimiento;
+
     /**
      * two digit string to identify the Payment Code
      * @var string
      */
     public $codigo;
+
     /**
      * The description of the Payment Type
      * @var string
      */
     public $descripcion;
+
     /**
      * The status of the record
      * @var bool
      */
     public $estado;
 
-    
+    /**
+     * two digit string to identify the Payment Type
+     * sales|purchase 01|02 options
+     * @var string
+     */
+    public $tipomovimiento;
+
     /**
      * List of Movement types
      * @var array
@@ -82,23 +85,13 @@ class NCFTipoMovimiento extends ModelClass
         ['tipomovimiento'=>'VEN','codigo' => '5', 'descripcion' => 'Ingresos por Venta de Activo Depreciable', 'estado' => true],
         ['tipomovimiento'=>'VEN','codigo' => '6', 'descripcion' => 'Otros Ingresos', 'estado' => true]
     ];
-    
-    /**
-     * @return string
-     */
-    public static function primaryColumn(): string
+
+    public function findAllByTipomovimiento(string $tipomovimiento): array
     {
-        return 'id';
+        $where = [Where::eq('tipomovimiento', $tipomovimiento)];
+        return $this->all($where, ['codigo' => 'ASC'], 0, 50);
     }
-    
-    /**
-     * @return string
-     */
-    public static function tableName(): string
-    {
-        return 'rd_ncftipomovimiento';
-    }
-    
+
     /**
      * @return string
      */
@@ -124,22 +117,32 @@ class NCFTipoMovimiento extends ModelClass
             "('VEN','5','Ingresos por Venta de Activo Depreciable',true), ".
             "('VEN','6','Otros Ingresos',true);";
     }
-    
-    public function restoreData()
+
+    /**
+     * @return string
+     */
+    public static function primaryColumn(): string
     {
-        $dataBase = new DataBase();
-        $sqlClean = "DELETE FROM " . $this->tableName() . ";";
-        $dataBase->exec($sqlClean);
-        foreach ($this->arrayTiposMovimiento as $arrayItem) {
-            $initialData = new NCFTipoMovimiento($arrayItem);
-            $initialData->save();
-        }
-        $this->clear();
+        return 'id';
     }
 
-    public function findAllByTipomovimiento(string $tipomovimiento): array
+    /**
+     * Restaura los tipos de movimiento originales.
+     *
+     * @return bool false si falla; el catálogo no cambia
+     */
+    public function restoreData(): bool
     {
-        $where = [Where::eq('tipomovimiento', $tipomovimiento)];
-        return $this->all($where, ['codigo' => 'ASC'], 0, 50);
+        $done = CommonModelFunctions::restoreCatalog(self::class, $this->arrayTiposMovimiento);
+        $this->clear();
+        return $done;
+    }
+
+    /**
+     * @return string
+     */
+    public static function tableName(): string
+    {
+        return 'rd_ncftipomovimiento';
     }
 }

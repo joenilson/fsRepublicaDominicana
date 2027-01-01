@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2020 joenilson.
+ * Copyright (C) 2020-2027 joenilson.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -36,17 +36,58 @@ use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
  */
 class FacturaCliente
 {
-    /**
-     * ITBIS retenido en el documento (retención de tipo ITBIS).
-     * @var float
-     */
-    public $rdtotalretitbis;
+    public $ecf_codigo_seguridad = null;
+
+    public $ecf_estado_dgii = null;
 
     /**
-     * ISR retenido en el documento (retención de tipo ISR).
-     * @var float
+     * @var \DateTime
      */
-    public $rdtotalretisr;
+    public $ecf_fecha_firma = null;
+
+    public $ecf_pdf_firmado = null;
+
+    public $ecf_trackid = null;
+
+    public $ecf_xml_firmado = null;
+
+    /**
+     * @var string
+     */
+    public $facturarectnumero2;
+
+    /**
+     * @var string
+     */
+    public $ncfcodigomodificacion;
+
+    /**
+     * @var Date
+     */
+    public $ncffechavencimiento;
+
+    /**
+     *
+     * @var string
+     */
+    public $ncftipoanulacion;
+
+    /**
+     *
+     * @var string
+     */
+    public $ncftipomovimiento;
+
+    /**
+     *
+     * @var string
+     */
+    public $ncftipopago;
+
+    /**
+     * @var string
+     */
+    public $numeroncf;
 
     /**
      * Código DGII del tipo de retención en ISR (formato 606).
@@ -55,62 +96,51 @@ class FacturaCliente
     public $rdtiporetisr;
 
     /**
-     * @var Date
+     * ISR retenido en el documento (retención de tipo ISR).
+     * @var float
      */
-    public $ncffechavencimiento;
+    public $rdtotalretisr;
+
+    /**
+     * ITBIS retenido en el documento (retención de tipo ITBIS).
+     * @var float
+     */
+    public $rdtotalretitbis;
+
     /**
      * @var string
      */
     public $tipocomprobante;
-    /**
-     * @var string
-     */
-    public $numeroncf;
-    /**
-     *
-     * @var string
-     */
-    public $ncftipopago;
-    /**
-     *
-     * @var string
-     */
-    public $ncftipomovimiento;
-    /**
-     *
-     * @var string
-     */
-    public $ncftipoanulacion;
-
-    /**
-     * @var string
-     */
-    public $ncfcodigomodificacion;
-
-    /**
-     * @var string
-     */
-    public $facturarectnumero2;
-
-    public $ecf_trackid = null;
-
-    public $ecf_estado_dgii = null;
-
-    public $ecf_codigo_seguridad = null;
-
-    /**
-     * @var \DateTime
-     */
-    public $ecf_fecha_firma = null;
-
-    public $ecf_pdf_firmado = null;
-    public $ecf_xml_firmado = null;
-
-    public $totalexento;
 
     public $totaladdedtaxes;
 
+    public $totalexento;
+
     public $totalplustaxes;
+
+    public function all(): Closure
+    {
+        return function () {
+            $this->facturarectnumero2 = '';
+            /** @var \FacturaScripts\Dinamic\Model\FacturaCliente $this */
+            if ($this->idfacturarect !== '' || $this->idfacturarect !== null) {
+                $this->loadFromData(['facturarectnumero2' => 'SI' ]);
+                $this->facturarectnumero2 = $this::findWhere(['idfacturarect', $this->idfacturarect])->numero2;
+            } else {
+                $this->loadFromData(['facturarectnumero2' => 'NO HAY']);
+            }
+            return $this;
+        };
+    }
+
+    public function descripcionTipoComprobante(): Closure
+    {
+        return function () {
+            $ncftipocomprobante = new NCFTipo();
+            $ncftipocomprobante->load($this->tipocomprobante);
+            return $ncftipocomprobante->descripcion;
+        };
+    }
 
     public function saveBefore(): Closure
     {
@@ -126,7 +156,8 @@ class FacturaCliente
                 return false;
             }
 
-            $actualCliente->idempresa = Tools::settings('default', 'idempresa');
+            $this->numeroncf = Tools::noHtml($this->numeroncf);
+            $this->ecf_codigo_seguridad = Tools::noHtml($this->ecf_codigo_seguridad);
             $this->tipocomprobante = $this->tipocomprobante ?? $actualCliente->tipocomprobante;
             $this->tipocomprobante = $_REQUEST['tipocomprobanter'] ?? $this->tipocomprobante;
             $this->ecf_fecha_firma = $_REQUEST['ecf_fecha_firmar'] ?? $this->ecf_fecha_firma;
@@ -164,29 +195,6 @@ class FacturaCliente
         };
     }
 
-    public function all(): Closure
-    {
-        return function () {
-            $this->facturarectnumero2 = '';
-            /** @var \FacturaScripts\Dinamic\Model\FacturaCliente $this */
-            if ($this->idfacturarect !== '' || $this->idfacturarect !== null) {
-                $this->loadFromData(['facturarectnumero2' => 'SI' ]);
-                $this->facturarectnumero2 = $this::findWhere(['idfacturarect', $this->idfacturarect])->numero2;
-            } else {
-                $this->loadFromData(['facturarectnumero2' => 'NO HAY']);
-            }
-            return $this;
-        };
-    }
-
-    public function descripcionTipoComprobante(): Closure
-    {
-        return function () {
-            $ncftipocomprobante = new NCFTipo();
-            $ncftipocomprobante->load($this->tipocomprobante);
-            return $ncftipocomprobante->descripcion;
-        };
-    }
     protected function cleanRefundData(): Closure
     {
         return function () {

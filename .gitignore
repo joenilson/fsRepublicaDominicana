@@ -27,3 +27,6 @@ Test/release/evidencias/
 
 # Credenciales locales de las pruebas de lanzamiento
 Test/release/.env.local
+
+.env
+.claude/fs-guardian.log

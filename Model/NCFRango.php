@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2020 Joe Zegarra.
+ * Copyright (C) 2019-2026 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -34,157 +34,150 @@ use FacturaScripts\Core\Base\DataBase;
 class NCFRango extends ModelClass
 {
     use ModelTrait;
-    
-    /**
-     * The key of all the records
-     * @var int
-     */
-    public $id;
-    
-    /**
-     * Authorization number gived by DGII
-     * @var int
-     */
-    public $autorizacion;
-    
+
     /**
      * Old record for printing area
      * @var string
      * @deprecated since version 2017.50 added only for migration purposes
      */
     public $areaimpresion;
-    
+
+    /**
+     * Authorization number gived by DGII
+     * @var int
+     */
+    public $autorizacion;
+
     /**
      * Old record for warehouse location
      * @var string
      * @deprecated since version 2017.50 added only for migration purposes
      */
     public $codalmacen;
-    
+
     /**
      * Old record for cash or credit payment rule
      * @var bool
      * @deprecated since version 2017.50
      */
     public $contado;
-    
+
     /**
      * The next number to assign for a NCF number
      * @var int
      */
     public $correlativo;
-    
+
     /**
      * Old record for business unit where had been generated the NCF
      * @var string
      * @deprecated since version 2017.50
      */
     public $division;
-    
+
     /**
      * Status of the record true or false, true if active
      * @var bool
      */
     public $estado;
-    
+
     /**
      * Record creation date
      * @var string $fechacreacion The current date in 'Y-m-d' format.
      */
     public $fechacreacion;
-    
+
     /**
      * Record modification date
      * @var string $fechamodificacion The current date in 'Y-m-d' format.
      */
     public $fechamodificacion;
-    
+
     /**
      * NCF Authorization expiration date
      * @var string $fechavencimiento The due date in 'Y-m-d' format.
      */
     public $fechavencimiento;
-    
+
+    /**
+     * The key of all the records
+     * @var int
+     */
+    public $id;
+
     /**
      * Compnay id for who the records is created
      * @var int
      */
     public $idempresa;
-    
+
     /**
      * Old record for point of NCF generation
      * @var string
      * @deprecated since version 2017.50
      */
     public $puntoemision;
-    
-    /**
-     * Start number for the DGII NCF sequence
-     * @var int
-     */
-    public $secuenciainicio;
+
     /**
      * Last number for the DGII NCF sequence
      * @var int
      */
     public $secuenciafin;
-    
+
+    /**
+     * Start number for the DGII NCF sequence
+     * @var int
+     */
+    public $secuenciainicio;
+
     /**
      * The letter assigned to the NCF sequence
      * @var string
      */
     public $serie;
-    
+
     /**
      * The request number generated in the DGII Virtual Office for the NCF sequence
      * @var int
      */
     public $solicitud;
-    
+
     /**
      * The NCF type for this sequence
      * @var string
      */
     public $tipocomprobante;
-    
+
     /**
      * The user nickname that created the record
      * @var string
      */
     public $usuariocreacion;
-    
+
     /**
      * The user nickname that modified the record
      * @var string
      */
     public $usuariomodificacion;
-    
-    public static function primaryColumn(): string
+
+    public function generateNCF()
     {
-        return 'id';
+        //Fix from https://facturascripts.com/issues/111-714-414
+        //author oibafnarud_87
+        $paddingLength = ($this->serie === 'E') ? 10 : 8;
+
+        return $this->serie
+        . $this->tipocomprobante
+        . \str_pad($this->correlativo, $paddingLength, '0', STR_PAD_LEFT);
     }
-    
-    public static function tableName(): string
-    {
-        return 'rd_ncfrango';
-    }
-    
-    protected function saveUpdate(array $values = array()): bool
-    {
-        if ($this->id and isset($this->usuariomodificacion_view)) {
-            $this->fechamodificacion = \date('d-m-Y');
-            $this->usuariomodificacion = $this->usuariomodificacion_view;
-        }
-        return parent::saveUpdate($values);
-    }
-    
+
     public function getByTipoComprobante($idempresa, $tipocomprobante)
     {
         $dataBase = new DataBase();
         $sql = 'SELECT * FROM '
                 . self::tableName()
                 . ' WHERE idempresa = '
-                . $idempresa
+                . (int)$idempresa
                 . ' AND tipocomprobante = '
                 . $dataBase->var2str($tipocomprobante)
                 . ' AND estado = ' . $dataBase->var2str(true)
@@ -196,15 +189,23 @@ class NCFRango extends ModelClass
         }
         return new NCFRango($data[0]);
     }
-    
-    public function generateNCF()
-    {
-        //Fix from https://facturascripts.com/issues/111-714-414
-        //author oibafnarud_87
-        $paddingLength = ($this->serie === 'E') ? 10 : 8;
 
-        return $this->serie
-        . $this->tipocomprobante
-        . \str_pad($this->correlativo, $paddingLength, '0', STR_PAD_LEFT);
+    public static function primaryColumn(): string
+    {
+        return 'id';
+    }
+
+    public static function tableName(): string
+    {
+        return 'rd_ncfrango';
+    }
+
+    protected function saveUpdate(array $values = array()): bool
+    {
+        if ($this->id and isset($this->usuariomodificacion_view)) {
+            $this->fechamodificacion = \date('d-m-Y');
+            $this->usuariomodificacion = $this->usuariomodificacion_view;
+        }
+        return parent::saveUpdate($values);
     }
 }

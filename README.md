@@ -8,7 +8,7 @@ Plugin de **localización fiscal de República Dominicana** para [FacturaScripts
 Agrega el manejo de comprobantes fiscales (NCF), comprobantes fiscales electrónicos (e-CF), impuestos adicionales,
 retenciones y los reportes 606, 607 y 608 de la DGII.
 
-Versión actual: **1.40**. Requiere FacturaScripts 2026 o superior y PHP 8.2 o superior.
+Versión actual: **1.41**. Requiere FacturaScripts 2026 o superior y PHP 8.2 o superior.
 
 ## Qué hace
 
@@ -35,7 +35,11 @@ FacturaScripts con el país **República Dominicana** y el idioma **Español (Re
 
 ## Novedades
 
-El detalle de cada versión está en [`CHANGELOG-1.40.md`](CHANGELOG-1.40.md) (y el de la [1.39](CHANGELOG-1.39.md)).
+La versión 1.41 corrige el rango de NCF por empresa y el número de las compras de emisión propia. Antes de actualizar,
+lea [qué hacer](docs/novedades/version-1-41.es.md).
+
+El detalle de cada versión está en [`CHANGELOG-1.41.md`](CHANGELOG-1.41.md) (y los de la [1.40](CHANGELOG-1.40.md) y la
+[1.39](CHANGELOG-1.39.md)).
 
 ## Documentación
 

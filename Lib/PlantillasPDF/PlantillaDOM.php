@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2025 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2025-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -30,7 +30,6 @@ use FacturaScripts\Core\Tools;
 
 class PlantillaDOM extends BaseTemplate
 {
-
     public function addInvoiceFooter($model): void
     {
         $i18n = Tools::lang();
@@ -92,6 +91,94 @@ class PlantillaDOM extends BaseTemplate
         $this->writeHTML($this->getInvoiceTotalsFinal($model, 'mt-20'));
     }
 
+    private function convert_to_words($number): ?string
+    {
+        $words = array(
+            0 => 'cero',
+            1 => 'un',
+            2 => 'dos',
+            3 => 'tres',
+            4 => 'cuatro',
+            5 => 'cinco',
+            6 => 'seis',
+            7 => 'siete',
+            8 => 'ocho',
+            9 => 'nueve',
+            10 => 'diez',
+            11 => 'once',
+            12 => 'doce',
+            13 => 'trece',
+            14 => 'catorce',
+            15 => 'quince',
+            16 => 'dieciséis',
+            17 => 'diecisiete',
+            18 => 'dieciocho',
+            19 => 'diecinueve',
+            20 => 'veinte',
+            30 => 'treinta',
+            40 => 'cuarenta',
+            50 => 'cincuenta',
+            60 => 'sesenta',
+            70 => 'setenta',
+            80 => 'ochenta',
+            90 => 'noventa',
+            100 => 'cien',
+            200 => 'doscientos',
+            300 => 'trescientos',
+            400 => 'cuatrocientos',
+            500 => 'quinientos',
+            600 => 'seiscientos',
+            700 => 'setecientos',
+            800 => 'ochocientos',
+            900 => 'novecientos'
+        );
+
+        if ($number == 0) {
+            return ucfirst($words[0]);
+        }
+
+        if ($number == 1) {
+            return ucfirst("uno");
+        }
+
+        if ($number <= 20) {
+            return ucfirst($words[$number]);
+        }
+
+        if ($number < 100) {
+            return ucfirst($words[10 * floor($number / 10)]
+                . ($number % 10 > 0 ? ' y ' . $words[$number % 10] : ''));
+        }
+
+        if ($number < 1000) {
+            $hundreds = floor($number / 100) * 100;
+            return ucfirst($words[$hundreds]
+                . ($number % 100 > 0 ? ($hundreds == 100 ? 'to ' : ' ')
+                    . $this->convert_to_words($number % 100) : ''));
+        }
+
+        if ($number < 1000000) {
+            $thousands = floor($number / 1000);
+            return ucfirst(($thousands > 1 ? $this->convert_to_words($thousands) . ' ' : '')
+                . 'mil'
+                . ($number % 1000 > 0 ? ' ' . $this->convert_to_words($number % 1000) : ''));
+        }
+
+        if ($number < 1000000000) {
+            $millions = floor($number / 1000000);
+            return ucfirst(($millions > 1 ? $this->convert_to_words($millions) . ' ' : 'un ')
+                . 'millón'
+                . ($millions > 1 ? 'es' : '')
+                . ($number % 1000000 > 0 ? ' ' . $this->convert_to_words($number % 1000000) : ''));
+        }
+
+        $billions = floor($number / 1000000000);
+        return ucfirst(($billions > 1 ? $this->convert_to_words($billions) . ' ' : 'un ')
+            . 'billón'
+            . ($billions > 1 ? 'es' : '')
+            . ($number % 1000000000 > 0 ? ' ' . $this->convert_to_words($number % 1000000000) : ''));
+    }
+
     protected function css(): string
     {
         return parent::css()
@@ -114,11 +201,6 @@ class PlantillaDOM extends BaseTemplate
             . '.imagefooter {text-align: ' . $this->get('footeralign') . ';}';
     }
 
-    protected function getSubjectIdFiscalStr($model): string
-    {
-        return empty($model->cifnif) ? '' : '<b>' . $model->getSubject()->tipoidfiscal . '</b>: ' . $model->cifnif;
-    }
-
     protected function getInvoiceHeaderBilling($model): string
     {
         if ($this->format->hidebillingaddress) {
@@ -128,7 +210,7 @@ class PlantillaDOM extends BaseTemplate
         $subject = $model->getSubject();
         $address = isset($model->codproveedor) && !isset($model->direccion) ? $subject->getDefaultAddress() : $model;
         $customerCode = $this->get('showcustomercode') ? $model->subjectColumnValue() : '';
-        $customerEmail = $this->get('showcustomeremail') && !empty($subject->email) ? '<br>' . Tools::lang()->trans('email') . ': ' . $subject->email : '';
+        $customerEmail = $this->get('showcustomeremail') && !empty($subject->email) ? '<br>' . Tools::lang()->trans('email') . ': ' . Tools::noHtml($subject->email) : '';
         $break = empty($model->cifnif) ? '' : '<br/>';
         return '<td align="left" valign="top">'
             . '<br/><b> ' . $this->getSubjectTitle($model) . ':</b> ' . $customerCode
@@ -137,6 +219,20 @@ class PlantillaDOM extends BaseTemplate
             . '<br/><b>' . Tools::lang()->trans('email'). ':</b> ' .$customerEmail
             . '<br/>'
             . '</td>';
+    }
+
+    protected function getInvoiceHeaderBillingPhones($subject): string
+    {
+        if (true !== $this->get('showcustomerphones')) {
+            return '';
+        }
+
+        $strPhones = $this->getPhones($subject->telefono1, $subject->telefono2);
+        if (empty($strPhones)) {
+            return '';
+        }
+
+        return '<br/>' . $strPhones;
     }
 
     protected function getInvoiceHeaderShipping($model): string
@@ -158,87 +254,61 @@ class PlantillaDOM extends BaseTemplate
             . '<br/>' . $this->combineAddress($contacto, true) . '</td>';
     }
 
-    protected function getInvoiceHeaderBillingPhones($subject): string
+    protected function getInvoiceTaxes($model, array $lines, string $class = 'table-big'): string
     {
-        if (true !== $this->get('showcustomerphones')) {
+        if ($this->format->hide_vat_breakdown) {
             return '';
         }
 
-        $strPhones = $this->getPhones($subject->telefono1, $subject->telefono2);
-        if (empty($strPhones)) {
+        $taxes = $this->getTaxesRows($model, $lines);
+        if (empty($taxes['iva']) && empty($model->totalirpf)) {
             return '';
         }
 
-        return '<br/>' . $strPhones;
-    }
-
-    protected function headerLeft(): string
-    {
         $i18n = Tools::lang();
-        $contactData = [];
-        foreach (['telefono1', 'telefono2', 'email', 'web'] as $field) {
-            if ($this->empresa->{$field}) {
-                $contactData[] = $this->empresa->{$field};
+
+        $trs = '';
+        foreach ($taxes['iva'] as $row) {
+            $trs .= '<tr>'
+                . '<td class="nowrap" align="left">' . Tools::noHtml(Impuestos::get($row['codimpuesto'])->descripcion) . '</td>'
+                . '<td class="nowrap" align="center">' . Tools::money($row['neto'], $model->coddivisa) . '</td>'
+                . '<td class="nowrap" align="center">' . Tools::number($row['iva']) . '%</td>'
+                . '<td class="nowrap" align="center">' . Tools::money($row['totaliva'], $model->coddivisa) . '</td>';
+
+            if (empty($model->totalrecargo)) {
+                $trs .= '</tr>';
+                continue;
             }
+
+            $trs .= '<td class="nowrap" align="center">' . (empty($row['recargo']) ? '-' : Tools::number($row['recargo']) . '%') . '</td>'
+                . '<td class="nowrap" align="right">' . (empty($row['totalrecargo']) ? '-' : Tools::money($row['totalrecargo'])) . '</td>'
+                . '</tr>';
         }
 
-        $title = $this->showHeaderTitle ? '<h1 class="title">' . $this->get('headertitle') . '</h1>' . $this->spacer() : '';
-        if ($this->isSketchInvoice()) {
-            $title .= '<div class="color-red font-big font-bold">' . Tools::lang()->trans('invoice-is-sketch') . '</div>';
+        if (empty($model->totalrecargo)) {
+            return '<table class="' . $class . '">'
+                . '<thead>'
+                . '<tr>'
+                . '<th align="left">' . $i18n->trans('tax') . '</th>'
+                . '<th align="center">' . $i18n->trans('tax-base') . '</th>'
+                . '<th align="center">' . $i18n->trans('percentage') . '</th>'
+                . '<th align="center">' . $i18n->trans('amount') . '</th>'
+                . '</tr>'
+                . '</thead>'
+                . $trs
+                . '</table>';
         }
 
-        $descTC = ($this->headerModel->tipocomprobante < 30) ? "<b>NCF:</b> " : "<b>e-NCF:</b> ";
-        $fechaVencimiento = ($this->headerModel->ncffechavencimiento !== null) ? '<b>Fecha Vencimiento:</b> ' . $this->headerModel->ncffechavencimiento : '';
-        $fechaEmision = '<b>Fecha Emisi&oacute;n:</b> ' . $this->headerModel->fecha;
-
-        return '<table class="table-big">'
+        return '<table class="' . $class . '">'
             . '<tr>'
-                . '<td valign="top"><img src="' . $this->logoPath . '" height="' . $this->get('logosize') . '"/>' . '</td>'
-                . '<td align="right" valign="top">' . $title . '</td>'
+            . '<th align="left">' . $i18n->trans('tax') . '</th>'
+            . '<th align="center">' . $i18n->trans('tax-base') . '</th>'
+            . '<th align="center">' . $i18n->trans('tax') . '</th>'
+            . '<th align="center">' . $i18n->trans('amount') . '</th>'
+            . '<th align="center">' . $i18n->trans('re') . '</th>'
+            . '<th align="right">' . $i18n->trans('amount') . '</th>'
             . '</tr>'
-            . '<tr>'
-                . '<td align="left" valign="top">'
-                . '<p><b>' . $this->empresa->nombre . '</b>'
-                . '<br/>' . $this->empresa->tipoidfiscal . ': ' . $this->empresa->cifnif
-                . '<br/>' . Tools::lang()->trans('address') . ': ' . $this->combineAddress($this->empresa) . '</p>'
-                . '<p>' . implode(' · ', $contactData) . '</p>'
-                . $fechaEmision
-                . '</td>'
-                . '<td align="right" valign="top">'
-                .  '<div class="color-template font-big font-bold">' . $this->headerModel->descripcionTipoComprobante() . '</div>'
-                .  $descTC
-                .  $this->headerModel->numeroncf . '<br/>'
-                .  $fechaVencimiento . '<br/>'
-                .  '<b>' . $i18n->trans('payment-method') . ':</b> '
-                .  PaymentMethodBankDataHelper::get($this->headerModel)
-                . '</td>'
-            . '</tr>'
-            . '</table>';
-    }
-    protected function headerRight(): string
-    {
-        $contactData = [];
-        foreach (['telefono1', 'telefono2', 'email', 'web'] as $field) {
-            if ($this->empresa->{$field}) {
-                $contactData[] = $this->empresa->{$field};
-            }
-        }
-
-        $title = $this->showHeaderTitle ? '<h1 class="title">' . $this->get('headertitle') . '</h1>' . $this->spacer() : '';
-        if ($this->isSketchInvoice()) {
-            $title .= '<div class="color-red font-big font-bold">' . Tools::lang()->trans('invoice-is-sketch') . '</div>';
-        }
-
-        return '<table class="table-big">'
-            . '<tr>'
-            . '<td> Titulo ' . $title
-            . '<p><b>' . $this->empresa->nombre . '</b>'
-            . '<br/>' . $this->empresa->tipoidfiscal . ': ' . $this->empresa->cifnif
-            . '<br/>' . $this->combineAddress($this->empresa) . '</p>' . $this->spacer()
-            . '<p>' . implode(' · ', $contactData) . '</p>'
-            . '</td>'
-            . '<td align="right"><img src="' . $this->logoPath . '" height="' . $this->get('logosize') . '"/></td>'
-            . '</tr>'
+            . $trs
             . '</table>';
     }
 
@@ -348,149 +418,80 @@ class PlantillaDOM extends BaseTemplate
             . '<br/>';
     }
 
-    protected function getInvoiceTaxes($model, array $lines, string $class = 'table-big'): string
+    protected function getSubjectIdFiscalStr($model): string
     {
-        if ($this->format->hide_vat_breakdown) {
-            return '';
-        }
+        return empty($model->cifnif) ? '' : '<b>' . Tools::noHtml($model->getSubject()->tipoidfiscal) . '</b>: '
+            . Tools::noHtml($model->cifnif);
+    }
 
-        $taxes = $this->getTaxesRows($model, $lines);
-        if (empty($taxes['iva']) && empty($model->totalirpf)) {
-            return '';
-        }
-
+    protected function headerLeft(): string
+    {
         $i18n = Tools::lang();
-
-        $trs = '';
-        foreach ($taxes['iva'] as $row) {
-            $trs .= '<tr>'
-                . '<td class="nowrap" align="left">' . Impuestos::get($row['codimpuesto'])->descripcion . '</td>'
-                . '<td class="nowrap" align="center">' . Tools::money($row['neto'], $model->coddivisa) . '</td>'
-                . '<td class="nowrap" align="center">' . Tools::number($row['iva']) . '%</td>'
-                . '<td class="nowrap" align="center">' . Tools::money($row['totaliva'], $model->coddivisa) . '</td>';
-
-            if (empty($model->totalrecargo)) {
-                $trs .= '</tr>';
-                continue;
+        $contactData = [];
+        foreach (['telefono1', 'telefono2', 'email', 'web'] as $field) {
+            if ($this->empresa->{$field}) {
+                $contactData[] = Tools::noHtml($this->empresa->{$field});
             }
-
-            $trs .= '<td class="nowrap" align="center">' . (empty($row['recargo']) ? '-' : Tools::number($row['recargo']) . '%') . '</td>'
-                . '<td class="nowrap" align="right">' . (empty($row['totalrecargo']) ? '-' : Tools::money($row['totalrecargo'])) . '</td>'
-                . '</tr>';
         }
 
-        if (empty($model->totalrecargo)) {
-            return '<table class="' . $class . '">'
-                . '<thead>'
-                . '<tr>'
-                . '<th align="left">' . $i18n->trans('tax') . '</th>'
-                . '<th align="center">' . $i18n->trans('tax-base') . '</th>'
-                . '<th align="center">' . $i18n->trans('percentage') . '</th>'
-                . '<th align="center">' . $i18n->trans('amount') . '</th>'
-                . '</tr>'
-                . '</thead>'
-                . $trs
-                . '</table>';
+        $title = $this->showHeaderTitle ? '<h1 class="title">' . $this->get('headertitle') . '</h1>' . $this->spacer() : '';
+        if ($this->isSketchInvoice()) {
+            $title .= '<div class="color-red font-big font-bold">' . Tools::lang()->trans('invoice-is-sketch') . '</div>';
         }
 
-        return '<table class="' . $class . '">'
+        $descTC = ($this->headerModel->tipocomprobante < 30) ? "<b>NCF:</b> " : "<b>e-NCF:</b> ";
+        $fechaVencimiento = ($this->headerModel->ncffechavencimiento !== null) ? '<b>Fecha Vencimiento:</b> ' . $this->headerModel->ncffechavencimiento : '';
+        $fechaEmision = '<b>Fecha Emisi&oacute;n:</b> ' . $this->headerModel->fecha;
+
+        return '<table class="table-big">'
             . '<tr>'
-            . '<th align="left">' . $i18n->trans('tax') . '</th>'
-            . '<th align="center">' . $i18n->trans('tax-base') . '</th>'
-            . '<th align="center">' . $i18n->trans('tax') . '</th>'
-            . '<th align="center">' . $i18n->trans('amount') . '</th>'
-            . '<th align="center">' . $i18n->trans('re') . '</th>'
-            . '<th align="right">' . $i18n->trans('amount') . '</th>'
+                . '<td valign="top"><img src="' . $this->logoPath . '" height="' . $this->get('logosize') . '"/>' . '</td>'
+                . '<td align="right" valign="top">' . $title . '</td>'
             . '</tr>'
-            . $trs
+            . '<tr>'
+                . '<td align="left" valign="top">'
+                . '<p><b>' . Tools::noHtml($this->empresa->nombre) . '</b>'
+                . '<br/>' . Tools::noHtml($this->empresa->tipoidfiscal) . ': ' . Tools::noHtml($this->empresa->cifnif)
+                . '<br/>' . Tools::lang()->trans('address') . ': ' . $this->combineAddress($this->empresa) . '</p>'
+                . '<p>' . implode(' · ', $contactData) . '</p>'
+                . $fechaEmision
+                . '</td>'
+                . '<td align="right" valign="top">'
+                .  '<div class="color-template font-big font-bold">' . Tools::noHtml($this->headerModel->descripcionTipoComprobante()) . '</div>'
+                .  $descTC
+                .  Tools::noHtml($this->headerModel->numeroncf) . '<br/>'
+                .  $fechaVencimiento . '<br/>'
+                .  '<b>' . $i18n->trans('payment-method') . ':</b> '
+                .  PaymentMethodBankDataHelper::get($this->headerModel)
+                . '</td>'
+            . '</tr>'
             . '</table>';
     }
 
-    private function convert_to_words($number): ?string
+    protected function headerRight(): string
     {
-        $words = array(
-            0 => 'cero',
-            1 => 'un',
-            2 => 'dos',
-            3 => 'tres',
-            4 => 'cuatro',
-            5 => 'cinco',
-            6 => 'seis',
-            7 => 'siete',
-            8 => 'ocho',
-            9 => 'nueve',
-            10 => 'diez',
-            11 => 'once',
-            12 => 'doce',
-            13 => 'trece',
-            14 => 'catorce',
-            15 => 'quince',
-            16 => 'dieciséis',
-            17 => 'diecisiete',
-            18 => 'dieciocho',
-            19 => 'diecinueve',
-            20 => 'veinte',
-            30 => 'treinta',
-            40 => 'cuarenta',
-            50 => 'cincuenta',
-            60 => 'sesenta',
-            70 => 'setenta',
-            80 => 'ochenta',
-            90 => 'noventa',
-            100 => 'cien',
-            200 => 'doscientos',
-            300 => 'trescientos',
-            400 => 'cuatrocientos',
-            500 => 'quinientos',
-            600 => 'seiscientos',
-            700 => 'setecientos',
-            800 => 'ochocientos',
-            900 => 'novecientos'
-        );
-
-        if ($number == 0) {
-            return ucfirst($words[0]);
+        $contactData = [];
+        foreach (['telefono1', 'telefono2', 'email', 'web'] as $field) {
+            if ($this->empresa->{$field}) {
+                $contactData[] = Tools::noHtml($this->empresa->{$field});
+            }
         }
 
-        if ($number == 1) {
-            return ucfirst("uno");
+        $title = $this->showHeaderTitle ? '<h1 class="title">' . $this->get('headertitle') . '</h1>' . $this->spacer() : '';
+        if ($this->isSketchInvoice()) {
+            $title .= '<div class="color-red font-big font-bold">' . Tools::lang()->trans('invoice-is-sketch') . '</div>';
         }
 
-        if ($number <= 20) {
-            return ucfirst($words[$number]);
-        }
-
-        if ($number < 100) {
-            return ucfirst($words[10 * floor($number / 10)]
-                . ($number % 10 > 0 ? ' y ' . $words[$number % 10] : ''));
-        }
-
-        if ($number < 1000) {
-            $hundreds = floor($number / 100) * 100;
-            return ucfirst($words[$hundreds]
-                . ($number % 100 > 0 ? ($hundreds == 100 ? 'to ' : ' ')
-                    . $this->convert_to_words($number % 100) : ''));
-        }
-
-        if ($number < 1000000) {
-            $thousands = floor($number / 1000);
-            return ucfirst(($thousands > 1 ? $this->convert_to_words($thousands) . ' ' : '')
-                . 'mil'
-                . ($number % 1000 > 0 ? ' ' . $this->convert_to_words($number % 1000) : ''));
-        }
-
-        if ($number < 1000000000) {
-            $millions = floor($number / 1000000);
-            return ucfirst(($millions > 1 ? $this->convert_to_words($millions) . ' ' : 'un ')
-                . 'millón'
-                . ($millions > 1 ? 'es' : '')
-                . ($number % 1000000 > 0 ? ' ' . $this->convert_to_words($number % 1000000) : ''));
-        }
-
-        $billions = floor($number / 1000000000);
-        return ucfirst(($billions > 1 ? $this->convert_to_words($billions) . ' ' : 'un ')
-            . 'billón'
-            . ($billions > 1 ? 'es' : '')
-            . ($number % 1000000000 > 0 ? ' ' . $this->convert_to_words($number % 1000000000) : ''));
+        return '<table class="table-big">'
+            . '<tr>'
+            . '<td> Titulo ' . $title
+            . '<p><b>' . Tools::noHtml($this->empresa->nombre) . '</b>'
+            . '<br/>' . Tools::noHtml($this->empresa->tipoidfiscal) . ': ' . Tools::noHtml($this->empresa->cifnif)
+            . '<br/>' . $this->combineAddress($this->empresa) . '</p>' . $this->spacer()
+            . '<p>' . implode(' · ', $contactData) . '</p>'
+            . '</td>'
+            . '<td align="right"><img src="' . $this->logoPath . '" height="' . $this->get('logosize') . '"/></td>'
+            . '</tr>'
+            . '</table>';
     }
 }

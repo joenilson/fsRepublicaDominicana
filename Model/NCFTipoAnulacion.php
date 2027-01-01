@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -21,7 +21,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Model;
 
-use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
 use FacturaScripts\Core\Template\ModelClass;
 use FacturaScripts\Core\Template\ModelTrait;
 use FacturaScripts\Core\Tools;
@@ -35,25 +35,7 @@ use FacturaScripts\Core\Tools;
 class NCFTipoAnulacion extends ModelClass
 {
     use ModelTrait;
-    
-    /**
-     * The key for the record
-     * @var string
-     */
-    public $codigo;
-    
-    /**
-     * The description of the record
-     * @var string
-     */
-    public $descripcion;
-    
-    /**
-     * The status of the record, true if is active
-     * @var bool
-     */
-    public $estado;
-    
+
     public $arrayTipoAnulacion = array(
         ['codigo' => '01', 'descripcion' => 'Deterioro de Factura Pre-Imprensa', 'estado' => true],
         ['codigo' => '02', 'descripcion' => 'Errores de Impresión (Factura Pre-Impresa)', 'estado' => true],
@@ -64,17 +46,25 @@ class NCFTipoAnulacion extends ModelClass
         ['codigo' => '07', 'descripcion' => 'Devolución de Productos', 'estado' => true],
         ['codigo' => '08', 'descripcion' => 'Omisión de Productos', 'estado' => true]
     );
-    
-    public static function primaryColumn(): string
-    {
-        return 'codigo';
-    }
 
-    public static function tableName(): string
-    {
-        return 'rd_ncftipoanulacion';
-    }
-    
+    /**
+     * The key for the record
+     * @var string
+     */
+    public $codigo;
+
+    /**
+     * The description of the record
+     * @var string
+     */
+    public $descripcion;
+
+    /**
+     * The status of the record, true if is active
+     * @var bool
+     */
+    public $estado;
+
     public function install(): string
     {
         parent::install();
@@ -88,16 +78,26 @@ class NCFTipoAnulacion extends ModelClass
              "('07','Devolución de Productos',true), " .
              "('08','Omisión de Productos',true);";
     }
-    
-    public function restoreData()
+
+    public static function primaryColumn(): string
     {
-        $dataBase = new DataBase();
-        $sqlClean = "DELETE FROM " . $this->tableName() . ";";
-        $dataBase->exec($sqlClean);
-        foreach ($this->arrayTipoAnulacion as $arrayItem) {
-            $initialData = new NCFTipoAnulacion($arrayItem);
-            $initialData->save();
-        }
+        return 'codigo';
+    }
+
+    /**
+     * Restaura los tipos de anulación originales.
+     *
+     * @return bool false si falla; el catálogo no cambia
+     */
+    public function restoreData(): bool
+    {
+        $done = CommonModelFunctions::restoreCatalog(self::class, $this->arrayTipoAnulacion);
         $this->clear();
+        return $done;
+    }
+
+    public static function tableName(): string
+    {
+        return 'rd_ncftipoanulacion';
     }
 }

@@ -25,12 +25,12 @@ impuestos adicionales (ISC, CDT, propina legal) y los reportes 606, 607 y 608 de
 3. [Rangos de NCF](configuracion/rangos.md): cargar las autorizaciones de la DGII.
 4. [Facturas de venta](facturas/ventas.md) y [de compra](facturas/compras.md).
 
-!!! tip "Novedades de la versión 1.40"
-    Las facturas con retención ya se contabilizan, pero hay que crear las subcuentas de retenciones en el plan
-    contable. Ver [versión 1.40](novedades/version-1-40.md).
+!!! tip "Novedades de la versión 1.41"
+    El rango de NCF sale de la empresa de la factura, y las compras de emisión propia conservan su número al volver a
+    guardarlas. Al actualizar, cargue los rangos de cada empresa. Ver [versión 1.41](novedades/version-1-41.md).
 
 !!! info "Versión documentada"
-    Esta documentación corresponde al plugin **1.40** sobre FacturaScripts **2026.8**.
+    Esta documentación corresponde al plugin **1.41** sobre FacturaScripts **2026.95**.
     Las capturas se generan automáticamente contra una instalación limpia con datos sintéticos
     (ver [Cómo se genera esta documentación](desarrollo/documentacion.md)).
 

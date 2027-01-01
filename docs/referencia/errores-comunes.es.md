@@ -58,6 +58,18 @@ guardar una factura cuyo tipo de comprobante no tiene un rango activo en la empr
 Cree o active el rango en **Rangos de NCF** para esa empresa y ese tipo, con correlativo disponible y fecha de
 vencimiento vigente. Ver [rangos de NCF](../configuracion/rangos.md).
 
+La empresa que cuenta es la de la factura, la del almacén elegido en ella. Si el rango existe pero está en otra
+empresa, el Maestro de NCF no indica de qué empresa es cada rango: cargue el rango de la empresa de la factura con un
+usuario asignado a ella.
+
+## La venta no se guarda porque el NCF ya existe
+
+Una factura de venta no se guarda si su NCF ya lo tiene otra factura de la misma empresa. Pasa cuando el correlativo
+de un rango apunta a un número que ya usó una factura anterior, por ejemplo después de cargar un rango nuevo.
+
+Revise el correlativo del rango de esa empresa y ajústelo al siguiente número libre. Dos empresas distintas sí
+pueden tener el mismo número. Ver [rangos de NCF](../configuracion/rangos.md#varias-empresas-en-una-instalacion).
+
 ## La nota de crédito o de débito no se deja guardar
 
 | Mensaje | Qué corregir |

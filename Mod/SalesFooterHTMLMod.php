@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2022 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2022-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -180,16 +180,6 @@ class SalesFooterHTMLMod implements SalesModInterface
         }
     }
 
-    private static function cifnifEmpresa(Translator $i18n, SalesDocument $model): string
-    {
-        $empresa = new Empresa();
-        $cifnifEmpresa = "";
-        if ($empresa->load($model->idempresa)) {
-            $cifnifEmpresa = $empresa->cifnif;
-        }
-        return '<input type="hidden" class="form-control" id="cifnif_empresa" name="cifnif_empresa" value="' . $cifnifEmpresa . '" readonly>';
-    }
-
     private static function btnLoadXmlEcf(Translator $i18n, SalesDocument $model): string
     {
         return '<div class="row align-items-start">'
@@ -209,141 +199,43 @@ class SalesFooterHTMLMod implements SalesModInterface
             . '</div></div>';
     }
 
-    private static function infoCliente($codcliente)
+    private static function cifnifEmpresa(Translator $i18n, SalesDocument $model): string
     {
-        $cliente = new Cliente();
-        $actualCliente = $cliente::find($codcliente);
-        if ('' !== $actualCliente) {
-            return $actualCliente;
+        $empresa = new Empresa();
+        $cifnifEmpresa = "";
+        if ($empresa->load($model->idempresa)) {
+            $cifnifEmpresa = $empresa->cifnif;
         }
-        return null;
+        return '<input type="hidden" class="form-control" id="cifnif_empresa" name="cifnif_empresa" value="' . Tools::noHtml($cifnifEmpresa) . '" readonly>';
     }
 
-    private static function tipoComprobante(Translator $i18n, SalesDocument $model): string
+    private static function ecfCodigoSeguridad(Translator $i18n, SalesDocument $model): string
     {
-        $tipoComprobante = NCFTipo::allVentas();
-        if (count($tipoComprobante) === 0) {
-            return '';
-        }
-
-        $cliente = self::infoCliente($model->codcliente);
-        $cliente->tipocomprobante = ($cliente->tipocomprobante === null) ? NCFTipo::TIPO_VENTA_PREDETERMINADO : $cliente->tipocomprobante;
-
-        $invoiceTipoComprobante = ($model->tipocomprobante !== null) ? $model->tipocomprobante : $cliente->tipocomprobante;
-        if (!$model->editable) {
-            $invoiceTipoComprobante = $model->tipocomprobante;
-        } elseif ($model->editable === true && ($cliente->tipocomprobante !== $model->tipocomprobante) && $model->tipocomprobante !== null) {
-            $invoiceTipoComprobante = $model->tipocomprobante;
-        } elseif ($model->editable === true && ($cliente->tipocomprobante === $model->tipocomprobante) && $model->tipocomprobante !== null) {
-            $invoiceTipoComprobante = $cliente->tipocomprobante;
-        }
-
-        $options = ['<option value="">------</option>'];
-        foreach ($tipoComprobante as $row) {
-            $options[] = ($row->tipocomprobante === $invoiceTipoComprobante) ?
-                '<option value="' . $row->tipocomprobante . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->tipocomprobante . '">' . $row->descripcion . '</option>';
-        }
-
-        $attributes = ($model->editable || $model->numeroncf === '') ?
-            'id="tipocomprobante" name="tipocomprobante" required=""' :
-            'disabled=""';
-
-        return '<div class="col-sm-3">'
-            . '<div class="mb-3">'
-            . $i18n->trans('tipocomprobante')
-            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
+        $attributes = ($model->editable) ? 'name="ecf_codigo_seguridad" maxlength="64"' : 'disabled=""';
+        return '<div class="col-sm-6 col-md-4 col-lg">'
+            . '<div class="mb-2">'
+            . $i18n->trans('desc-ecf_codigo_seguridad')
+            . '<div class="input-group">'
+            . '<input type="text" ' . $attributes . ' value="' . Tools::noHtml($model->ecf_codigo_seguridad) . '" class="form-control"/>'
+            . '</div>'
             . '</div>'
             . '</div>';
     }
 
-    private static function ncfTipoPago(Translator $i18n, SalesDocument $model): string
+    private static function ecfFechaFirma(Translator $i18n, SalesDocument $model): string
     {
-        $NCFTipoPago = new NCFTipoPago();
-        $tipoPago = $NCFTipoPago->findAllByTipopago('01');
-        if (count($tipoPago) === 0) {
-            return '';
-        }
-
-        $cliente = self::infoCliente($model->codcliente);
-
-        if ($model->ncftipopago) {
-            $invoiceTipoPago = $model->ncftipopago;
-        } else {
-            $invoiceTipoPago = ($cliente->ncftipopago !== '') ? $cliente->ncftipopago : "17";
-        }
-
-        $options = ['<option value="">------</option>'];
-        foreach ($tipoPago as $row) {
-            $options[] = ($row->codigo === $invoiceTipoPago) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
-        }
-
-        $attributes = $model->editable ? 'name="ncftipopago" required=""' : 'disabled=""';
-        return '<div class="col-sm-4">'
-            . '<div class="mb-3">'
-            . $i18n->trans('ncf-payment-type')
-            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
+        $attributes = ($model->editable) ? 'name="ecf_fecha_firma" maxlength="32"' : 'disabled=""';
+        $ecfFechaFirma = ($model->ecf_fecha_firma)
+            ? date('Y-m-d\TH:i', strtotime($model->ecf_fecha_firma))
+            : '';
+        return '<div class="col-sm-6 col-md-4 col-lg">'
+            . '<div class="mb-2">'
+            . $i18n->trans('desc-ecf_fecha_firma')
+            . '<div class="input-group">'
+            . '<input type="datetime-local" ' . $attributes . ' value="' . $ecfFechaFirma . '" step="1"  class="form-control"/>'
+            . '</div>'
             . '</div>'
             . '</div>';
-    }
-
-    private static function ncfTipoMovimiento(Translator $i18n, SalesDocument $model): string
-    {
-        $NCFTipoMovimiento = new NCFTipoMovimiento();
-        $tipoMovimiento = $NCFTipoMovimiento->findAllByTipomovimiento('VEN');
-        if (count($tipoMovimiento) === 0) {
-            return '';
-        }
-
-        $invoiceTipoMovimiento = ($model->ncftipomovimiento) ?: "1";
-
-        $options = ['<option value="">------</option>'];
-        foreach ($tipoMovimiento as $row) {
-            $options[] = ($row->codigo === $invoiceTipoMovimiento) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
-        }
-
-        $attributes = $model->editable ? 'name="ncftipomovimiento" required=""' : 'disabled=""';
-        return '<div class="col-sm-4">'
-            . '<div class="mb-3">'
-            . $i18n->trans('ncf-movement-type')
-            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
-            . '</div>'
-            . '</div>';
-    }
-
-    private static function ncfTipoAnulacion(Translator $i18n, SalesDocument $model): string
-    {
-        $NCFTipoAnulacion = new NCFTipoAnulacion();
-        $tipoAnulacion = $NCFTipoAnulacion->all();
-        if (count($tipoAnulacion) === 0) {
-            return '';
-        }
-
-        $invoiceTipoAnulacion = ($model->ncftipoanulacion) ?: "";
-
-        $options = ['<option value="">------</option>'];
-        foreach ($tipoAnulacion as $row) {
-            $options[] = ($row->codigo === $invoiceTipoAnulacion) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
-        }
-
-        $attributes = $model->editable ? 'name="ncftipoanulacion"' : 'disabled=""';
-        return '<div class="col-sm-4">'
-            . '<div class="mb-3">'
-            . $i18n->trans('ncf-cancellation-type')
-            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
-            . '</div>'
-            . '</div>';
-    }
-
-    private static function mostrarNotaDebito(SalesDocument $model): bool
-    {
-        return $model->tipocomprobante === '33';
     }
 
     private static function facturaModificada(Translator $i18n, SalesDocument $model): string
@@ -373,6 +265,54 @@ class SalesFooterHTMLMod implements SalesModInterface
             . '</div>';
     }
 
+    private static function infoCliente($codcliente)
+    {
+        $cliente = new Cliente();
+        $actualCliente = $cliente::find($codcliente);
+        if ('' !== $actualCliente) {
+            return $actualCliente;
+        }
+        return null;
+    }
+
+    private static function inputTotalAddedTaxes(Translator $i18n, SalesDocument $model): string
+    {
+        $attributes = 'name="totaladdedtaxes" disabled=""';
+        return '<div class="col-sm-6 col-md-4 col-lg">'
+            . '<div class="mb-2">'
+            . $i18n->trans('desc-total-added-taxes')
+            . '<input type="text" '. $attributes. ' value="'.$model->totaladdedtaxes.'" class="form-control">'
+            . '</div>'
+            . '</div>';
+    }
+
+    private static function inputTotalExento(Translator $i18n, SalesDocument $model): string
+    {
+        $attributes = 'name="totalexento" disabled=""';
+        return '<div class="col-sm-6 col-md-4 col-lg">'
+            . '<div class="mb-2">'
+            . $i18n->trans('desc-total-exento')
+            . '<input type="text" '. $attributes. ' value="'.$model->totalexento.'" class="form-control">'
+            . '</div>'
+            . '</div>';
+    }
+
+    private static function inputTotalPlusTaxes(Translator $i18n, SalesDocument $model): string
+    {
+        $attributes = 'name="totalplustaxes" disabled=""';
+        return '<div class="col-sm-6 col-md-4 col-lg">'
+            . '<div class="mb-2">'
+            . $i18n->trans('desc-total-plustaxes')
+            . '<input type="text" '. $attributes. ' value="'.$model->totalplustaxes.'" class="form-control">'
+            . '</div>'
+            . '</div>';
+    }
+
+    private static function mostrarNotaDebito(SalesDocument $model): bool
+    {
+        return $model->tipocomprobante === '33';
+    }
+
     private static function ncfCodigoModificacion(Translator $i18n, SalesDocument $model): string
     {
         $display = self::mostrarNotaDebito($model) ? '' : ' d-none';
@@ -383,7 +323,7 @@ class SalesFooterHTMLMod implements SalesModInterface
                 continue;
             }
             $selected = ($row->codigo === $model->ncfcodigomodificacion) ? ' selected=""' : '';
-            $options[] = '<option value="' . $row->codigo . '"' . $selected . '>'
+            $options[] = '<option value="' . Tools::noHtml($row->codigo) . '"' . $selected . '>'
                 . $row->codigo . ' - ' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
@@ -409,42 +349,97 @@ class SalesFooterHTMLMod implements SalesModInterface
             . '</div>';
     }
 
+    private static function ncfTipoAnulacion(Translator $i18n, SalesDocument $model): string
+    {
+        $NCFTipoAnulacion = new NCFTipoAnulacion();
+        $tipoAnulacion = $NCFTipoAnulacion->all();
+        if (count($tipoAnulacion) === 0) {
+            return '';
+        }
+
+        $invoiceTipoAnulacion = ($model->ncftipoanulacion) ?: "";
+
+        $options = ['<option value="">------</option>'];
+        foreach ($tipoAnulacion as $row) {
+            $options[] = ($row->codigo === $invoiceTipoAnulacion) ?
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
+        }
+
+        $attributes = $model->editable ? 'name="ncftipoanulacion"' : 'disabled=""';
+        return '<div class="col-sm-4">'
+            . '<div class="mb-3">'
+            . $i18n->trans('ncf-cancellation-type')
+            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
+            . '</div>'
+            . '</div>';
+    }
+
+    private static function ncfTipoMovimiento(Translator $i18n, SalesDocument $model): string
+    {
+        $NCFTipoMovimiento = new NCFTipoMovimiento();
+        $tipoMovimiento = $NCFTipoMovimiento->findAllByTipomovimiento('VEN');
+        if (count($tipoMovimiento) === 0) {
+            return '';
+        }
+
+        $invoiceTipoMovimiento = ($model->ncftipomovimiento) ?: "1";
+
+        $options = ['<option value="">------</option>'];
+        foreach ($tipoMovimiento as $row) {
+            $options[] = ($row->codigo === $invoiceTipoMovimiento) ?
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
+        }
+
+        $attributes = $model->editable ? 'name="ncftipomovimiento" required=""' : 'disabled=""';
+        return '<div class="col-sm-4">'
+            . '<div class="mb-3">'
+            . $i18n->trans('ncf-movement-type')
+            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
+            . '</div>'
+            . '</div>';
+    }
+
+    private static function ncfTipoPago(Translator $i18n, SalesDocument $model): string
+    {
+        $NCFTipoPago = new NCFTipoPago();
+        $tipoPago = $NCFTipoPago->findAllByTipopago('01');
+        if (count($tipoPago) === 0) {
+            return '';
+        }
+
+        $cliente = self::infoCliente($model->codcliente);
+
+        if ($model->ncftipopago) {
+            $invoiceTipoPago = $model->ncftipopago;
+        } else {
+            $invoiceTipoPago = ($cliente->ncftipopago !== '') ? $cliente->ncftipopago : "17";
+        }
+
+        $options = ['<option value="">------</option>'];
+        foreach ($tipoPago as $row) {
+            $options[] = ($row->codigo === $invoiceTipoPago) ?
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
+        }
+
+        $attributes = $model->editable ? 'name="ncftipopago" required=""' : 'disabled=""';
+        return '<div class="col-sm-4">'
+            . '<div class="mb-3">'
+            . $i18n->trans('ncf-payment-type')
+            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
+            . '</div>'
+            . '</div>';
+    }
+
     private static function numeroncf(Translator $i18n, SalesDocument $model): string
     {
         $attributes = ($model->editable) ? 'name="numeroncf" maxlength="20"' : 'disabled=""';
         return empty($model->codcliente) ? '' : '<div class="col-sm-3">'
             . '<div class="mb-3">'
             . $i18n->trans('desc-numeroncf-sales')
-            . '<input type="text" ' . $attributes . ' value="' . $model->numeroncf . '" class="form-control"/>'
-            . '</div>'
-            . '</div>';
-    }
-
-    private static function ecfFechaFirma(Translator $i18n, SalesDocument $model): string
-    {
-        $attributes = ($model->editable) ? 'name="ecf_fecha_firma" maxlength="32"' : 'disabled=""';
-        $ecfFechaFirma = ($model->ecf_fecha_firma)
-            ? date('Y-m-d\TH:i', strtotime($model->ecf_fecha_firma))
-            : '';
-        return '<div class="col-sm-6 col-md-4 col-lg">'
-            . '<div class="mb-2">'
-            . $i18n->trans('desc-ecf_fecha_firma')
-            . '<div class="input-group">'
-            . '<input type="datetime-local" ' . $attributes . ' value="' . $ecfFechaFirma . '" step="1"  class="form-control"/>'
-            . '</div>'
-            . '</div>'
-            . '</div>';
-    }
-
-    private static function ecfCodigoSeguridad(Translator $i18n, SalesDocument $model): string
-    {
-        $attributes = ($model->editable) ? 'name="ecf_codigo_seguridad" maxlength="64"' : 'disabled=""';
-        return '<div class="col-sm-6 col-md-4 col-lg">'
-            . '<div class="mb-2">'
-            . $i18n->trans('desc-ecf_codigo_seguridad')
-            . '<div class="input-group">'
-            . '<input type="text" ' . $attributes . ' value="' . $model->ecf_codigo_seguridad . '" class="form-control"/>'
-            . '</div>'
+            . '<input type="text" ' . $attributes . ' value="' . Tools::noHtml($model->numeroncf) . '" class="form-control"/>'
             . '</div>'
             . '</div>';
     }
@@ -459,35 +454,41 @@ class SalesFooterHTMLMod implements SalesModInterface
             . '</div>';
     }
 
-    private static function inputTotalExento(Translator $i18n, SalesDocument $model): string
+    private static function tipoComprobante(Translator $i18n, SalesDocument $model): string
     {
-        $attributes = 'name="totalexento" disabled=""';
-        return '<div class="col-sm-6 col-md-4 col-lg">'
-            . '<div class="mb-2">'
-            . $i18n->trans('desc-total-exento')
-            . '<input type="text" '. $attributes. ' value="'.$model->totalexento.'" class="form-control">'
-            . '</div>'
-            . '</div>';
-    }
+        $tipoComprobante = NCFTipo::allVentas();
+        if (count($tipoComprobante) === 0) {
+            return '';
+        }
 
-    private static function inputTotalAddedTaxes(Translator $i18n, SalesDocument $model): string
-    {
-        $attributes = 'name="totaladdedtaxes" disabled=""';
-        return '<div class="col-sm-6 col-md-4 col-lg">'
-            . '<div class="mb-2">'
-            . $i18n->trans('desc-total-added-taxes')
-            . '<input type="text" '. $attributes. ' value="'.$model->totaladdedtaxes.'" class="form-control">'
-            . '</div>'
-            . '</div>';
-    }
+        $cliente = self::infoCliente($model->codcliente);
+        $cliente->tipocomprobante = ($cliente->tipocomprobante === null) ? NCFTipo::TIPO_VENTA_PREDETERMINADO : $cliente->tipocomprobante;
 
-    private static function inputTotalPlusTaxes(Translator $i18n, SalesDocument $model): string
-    {
-        $attributes = 'name="totalplustaxes" disabled=""';
-        return '<div class="col-sm-6 col-md-4 col-lg">'
-            . '<div class="mb-2">'
-            . $i18n->trans('desc-total-plustaxes')
-            . '<input type="text" '. $attributes. ' value="'.$model->totalplustaxes.'" class="form-control">'
+        $invoiceTipoComprobante = ($model->tipocomprobante !== null) ? $model->tipocomprobante : $cliente->tipocomprobante;
+        if (!$model->editable) {
+            $invoiceTipoComprobante = $model->tipocomprobante;
+        } elseif ($model->editable === true && ($cliente->tipocomprobante !== $model->tipocomprobante) && $model->tipocomprobante !== null) {
+            $invoiceTipoComprobante = $model->tipocomprobante;
+        } elseif ($model->editable === true && ($cliente->tipocomprobante === $model->tipocomprobante) && $model->tipocomprobante !== null) {
+            $invoiceTipoComprobante = $cliente->tipocomprobante;
+        }
+
+        $options = ['<option value="">------</option>'];
+        foreach ($tipoComprobante as $row) {
+            $options[] = ($row->tipocomprobante === $invoiceTipoComprobante) ?
+                '<option value="' . Tools::noHtml($row->tipocomprobante) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->tipocomprobante) . '">' . Tools::noHtml($row->descripcion) . '</option>';
+        }
+
+        $attributes = ($model->editable || $model->numeroncf === '') ?
+            'id="tipocomprobante" name="tipocomprobante" required=""' :
+            'disabled=""';
+        $attributes .= ' data-idempresa="' . (int)$model->idempresa . '"';
+
+        return '<div class="col-sm-3">'
+            . '<div class="mb-3">'
+            . $i18n->trans('tipocomprobante')
+            . '<select ' . $attributes . ' class="form-select">' . implode('', $options) . '</select>'
             . '</div>'
             . '</div>';
     }

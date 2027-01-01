@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2025 Joe Nilson <joenilson at gmail.com>
+ * Copyright (C) 2025-2027 Joe Nilson <joenilson at gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -17,6 +17,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII;
 
+use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\EstadoDocumento;
@@ -24,19 +25,33 @@ use FacturaScripts\Dinamic\Model\Retencion;
 
 class CommonModelFunctions
 {
-    public static function setCFRango($actualBusinessContact, $ncfrango, $tipocomprobante, &$document): bool
+    /**
+     * Sustituye todos los registros de un catálogo por los originales, en una sola transacción.
+     *
+     * @param string $modelClass clase del modelo del catálogo
+     * @param array $rows registros originales, cada uno como [campo => valor]
+     * @return bool false si no se puede borrar o guardar algún registro; en ese caso el catálogo no cambia, salvo
+     *              que ya hubiera una transacción abierta: entonces debe deshacerla quien la abrió
+     */
+    public static function restoreCatalog(string $modelClass, array $rows): bool
     {
-        $ncfRangoToUse = $ncfrango->getByTipoComprobante($actualBusinessContact->idempresa, $tipocomprobante);
-        if (!$ncfRangoToUse) {
-            Tools::log()->error("no-ncf-range-for-$tipocomprobante");
-            return false;
+        $dataBase = new DataBase();
+        $ownTransaction = false === $dataBase->inTransaction();
+        if ($ownTransaction) {
+            $dataBase->beginTransaction();
         }
-        $ncf = $ncfRangoToUse->generateNCF();
-        $document->numeroncf = $ncf;
-        $document->ncffechavencimiento = $ncfRangoToUse->fechavencimiento;
-        $document->tipocomprobante = $ncfRangoToUse->tipocomprobante;
-        $ncfRangoToUse->correlativo++;
-        return $ncfRangoToUse->save();
+
+        $done = $dataBase->exec('DELETE FROM ' . $modelClass::tableName() . ';');
+        foreach ($rows as $row) {
+            $done = $done && (new $modelClass($row))->save();
+        }
+
+        if ($ownTransaction && $done) {
+            return $dataBase->commit();
+        } elseif ($ownTransaction) {
+            $dataBase->rollback();
+        }
+        return $done;
     }
 
     /**
@@ -69,6 +84,34 @@ class CommonModelFunctions
         if (RetencionCalculator::isItbisLineIrpf((float)$retention->porcentaje, (float)$line->iva, (float)$line->irpf)) {
             $line->codretencion = $retention->codretencion;
         }
+    }
+
+    /**
+     * Asigna al documento el siguiente número del rango de su empresa y avanza el correlativo del rango.
+     *
+     * La empresa sale del documento ($document->idempresa), no del cliente o proveedor ni de la predeterminada.
+     *
+     * @param mixed $actualBusinessContact cliente o proveedor; no se usa, se conserva por compatibilidad
+     * @param \FacturaScripts\Plugins\fsRepublicaDominicana\Model\NCFRango $ncfrango
+     * @param string $tipocomprobante
+     * @param \FacturaScripts\Core\Model\Base\BusinessDocument $document recibe numeroncf, ncffechavencimiento y
+     *                                                                   tipocomprobante
+     * @return bool false si la empresa no tiene un rango activo con números libres (registra el error
+     *              no-ncf-range-for-XX y no cambia el documento) o si no se puede guardar el rango
+     */
+    public static function setCFRango($actualBusinessContact, $ncfrango, $tipocomprobante, &$document): bool
+    {
+        $ncfRangoToUse = $ncfrango->getByTipoComprobante($document->idempresa, $tipocomprobante);
+        if (!$ncfRangoToUse) {
+            Tools::log()->error("no-ncf-range-for-$tipocomprobante");
+            return false;
+        }
+        $ncf = $ncfRangoToUse->generateNCF();
+        $document->numeroncf = $ncf;
+        $document->ncffechavencimiento = $ncfRangoToUse->fechavencimiento;
+        $document->tipocomprobante = $ncfRangoToUse->tipocomprobante;
+        $ncfRangoToUse->correlativo++;
+        return $ncfRangoToUse->save();
     }
 
     /**

@@ -1,0 +1,30 @@
+# Imagen de PHPUnit de fsRepublicaDominicana: PHP y el núcleo de FacturaScripts con sus dependencias.
+# La construye phpunit.sh. No contiene el plugin: se monta en solo lectura al ejecutar.
+ARG PHP_VERSION=8.2
+FROM docker.io/library/php:${PHP_VERSION}-cli-bookworm
+
+# Etiqueta del núcleo: la pasa phpunit.sh.
+ARG FS_VERSION
+
+ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_PROCESS_TIMEOUT=0
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git rsync unzip openssl \
+        libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev libpq-dev libxml2-dev libicu-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" bcmath gd intl mysqli pdo_mysql pdo_pgsql pgsql soap zip \
+    && echo "memory_limit=-1" > /usr/local/etc/php/conf.d/pruebas.ini
+
+COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/local/bin/composer
+
+# Las pruebas no corren como root.
+RUN useradd --create-home pruebas
+
+# La excepción de phpmailer es solo para este núcleo de pruebas.
+RUN git clone --quiet --depth 1 --branch "${FS_VERSION}" https://github.com/NeoRazorX/facturascripts.git /opt/facturascripts \
+    && cd /opt/facturascripts \
+    && php -r '$f = "composer.json"; $j = json_decode(file_get_contents($f), true, 512, JSON_THROW_ON_ERROR); $j["config"]["policy"]["advisories"]["ignore"]["phpmailer/phpmailer"] = ["on-audit" => false, "reason" => "Dependencia del núcleo; solo pruebas."]; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");' \
+    && composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+    && chown -R pruebas:pruebas /opt/facturascripts

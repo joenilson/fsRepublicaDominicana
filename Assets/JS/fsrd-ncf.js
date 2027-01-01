@@ -47,7 +47,13 @@
             return true;
         }
         $(SELECT_TIPO).val(tipoComprobante);
-        const data = await fsRD.post(operation, 'busca_correlativo', {tipocomprobante: tipoComprobante});
+        const params = {tipocomprobante: tipoComprobante};
+        // El rango es de la empresa de la factura. Se lee ahora porque el pie se vuelve a dibujar
+        const idempresa = $(SELECT_TIPO).first().attr('data-idempresa');
+        if (idempresa !== undefined) {
+            params.idempresa = idempresa;
+        }
+        const data = await fsRD.post(operation, 'busca_correlativo', params);
         if (data === null) {
             return null;
         }

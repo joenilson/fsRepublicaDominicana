@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2021 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2021-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -31,40 +31,32 @@ use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
  */
 class FacturaProveedor
 {
-    /**
-     * ITBIS retenido en el documento (retención de tipo ITBIS).
-     * @var float
-     */
-    public $rdtotalretitbis;
+    public $ecf_aprobacion_comercial = null;
+
+    public $ecf_codigo_seguridad = null;
+
+    public $ecf_estado_dgii = null;
+
+    public $ecf_fecha_firma = null;
+
+    public $ecf_pdf_firmado = null;
+
+    public $ecf_recibido = null;
+
+    public $ecf_trackid = null;
+
+    public $ecf_xml_firmado = null;
 
     /**
-     * ISR retenido en el documento (retención de tipo ISR).
-     * @var float
-     */
-    public $rdtotalretisr;
-
-    /**
-     * Código DGII del tipo de retención en ISR (formato 606).
      * @var string
      */
-    public $rdtiporetisr;
+    public $ncfcodigomodificacion;
 
     /**
      * @var date
      */
     public $ncffechavencimiento;
-    /**
-     * @var string
-     */
-    public $tipocomprobante;
-    /**
-     * @var string
-     */
-    public $ncftipopago;
-    /**
-     * @var string
-     */
-    public $ncftipomovimiento;
+
     /**
      * @var string
      */
@@ -73,33 +65,55 @@ class FacturaProveedor
     /**
      * @var string
      */
-    public $ncfcodigomodificacion;
+    public $ncftipomovimiento;
+
+    /**
+     * @var string
+     */
+    public $ncftipopago;
 
     /**
      * @var string
      */
     public $numeroncf;
 
-    public $ecf_recibido = null;
+    /**
+     * Código DGII del tipo de retención en ISR (formato 606).
+     * @var string
+     */
+    public $rdtiporetisr;
 
-    public $ecf_aprobacion_comercial = null;
+    /**
+     * ISR retenido en el documento (retención de tipo ISR).
+     * @var float
+     */
+    public $rdtotalretisr;
 
-    public $ecf_trackid = null;
+    /**
+     * ITBIS retenido en el documento (retención de tipo ITBIS).
+     * @var float
+     */
+    public $rdtotalretitbis;
 
-    public $ecf_estado_dgii = null;
-
-    public $ecf_codigo_seguridad = null;
-
-    public $ecf_fecha_firma = null;
-
-    public $ecf_pdf_firmado = null;
-    public $ecf_xml_firmado = null;
-
-    public $totalexento;
+    /**
+     * @var string
+     */
+    public $tipocomprobante;
 
     public $totaladdedtaxes;
 
+    public $totalexento;
+
     public $totalplustaxes;
+
+    public function descripcionTipoComprobante(): Closure
+    {
+        return function () {
+            $ncftipocomprobante = new NCFTipo();
+            $ncftipocomprobante->load($this->tipocomprobante);
+            return $ncftipocomprobante->descripcion;
+        };
+    }
 
     public function saveBefore(): Closure
     {
@@ -114,15 +128,24 @@ class FacturaProveedor
                 return false;
             }
 
-            $actualProveedor->idempresa = Tools::settings('default', 'idempresa');
             $this->tipocomprobante = $_REQUEST['tipocomprobanter'] ?? $this->tipocomprobante;
-            $this->numeroncf = $_REQUEST['numeroncfr'] ?? $this->numeroncf;
+            $this->numeroncf = Tools::noHtml($_REQUEST['numeroncfr'] ?? $this->numeroncf);
             $this->ecf_fecha_firma = $_REQUEST['ecf_fecha_firmar'] ?? $this->ecf_fecha_firma;
             $this->ecf_fecha_firma = (empty($this->ecf_fecha_firma) ? null : $this->ecf_fecha_firma);
-            $this->ecf_codigo_seguridad = $_REQUEST['ecf_codigo_seguridadr'] ?? $this->ecf_codigo_seguridad;
+            $this->ecf_codigo_seguridad = Tools::noHtml(
+                $_REQUEST['ecf_codigo_seguridadr'] ?? $this->ecf_codigo_seguridad
+            );
             $tipocomprobante = $this->tipocomprobante;
             if ($tipocomprobante && \in_array($tipocomprobante, $ArrayTipoNCFCompras, true)) {
-                if (!CommonModelFunctions::setCFRango($actualProveedor, $ncfrango, $tipocomprobante, $this)) {
+                // Se relee de la base de datos: loadFromData() puede cambiar los valores de getOriginal()
+                $guardada = empty($this->idfactura)
+                    ? null
+                    : \FacturaScripts\Dinamic\Model\FacturaProveedor::find($this->idfactura);
+                if ($guardada && $guardada->tipocomprobante === $tipocomprobante && !empty($guardada->numeroncf)) {
+                    // El número ya lo asignó el rango: se conserva con su vencimiento y no se consume otro
+                    $this->numeroncf = $guardada->numeroncf;
+                    $this->ncffechavencimiento = $guardada->ncffechavencimiento;
+                } elseif (!CommonModelFunctions::setCFRango($actualProveedor, $ncfrango, $tipocomprobante, $this)) {
                     return false;
                 }
             }
@@ -142,15 +165,6 @@ class FacturaProveedor
             if (!CommonModelFunctions::validateNote($this)) {
                 return false;
             }
-        };
-    }
-
-    public function descripcionTipoComprobante(): Closure
-    {
-        return function () {
-            $ncftipocomprobante = new NCFTipo();
-            $ncftipocomprobante->load($this->tipocomprobante);
-            return $ncftipocomprobante->descripcion;
         };
     }
 
