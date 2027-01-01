@@ -16,4 +16,4 @@ Fallo previo en master, fuera de alcance: en PostgreSQL no se guarda un Cliente/
 El guardián bloqueó órdenes fuera de rol (consultas del desarrollador, podman del tester; sed, sustituciones, opciones de commit, consultas de gh/git y `git add` de un .env del orquestador); no se rodearon.
 Los cambios previos de Joe entraron en `0c76213` (.gitignore) y `adfae4d` (Test/release/.env, confirmado por él).
 Decisiones de Joe: D1 solo documentar; D2 se corrige en esta rama; D3 versión 1.41; corregir los cinco hallazgos de la auditoría.
-PR: pendiente de abrir; lo fusiona Joe (cambio de versión).
+PR #10 abierto contra master; sin CI en PR (solo `docs.yml` al llegar a master). Lo fusiona Joe (cambio de versión).
