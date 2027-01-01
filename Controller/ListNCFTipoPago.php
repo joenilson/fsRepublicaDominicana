@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -32,17 +32,6 @@ use FacturaScripts\Core\Lib\ExtendedController\ListController;
  */
 class ListNCFTipoPago extends ListController
 {
-    public function getPageData(): array
-    {
-        $pageData = parent::getPageData();
-        $pageData['menu'] = 'accounting';
-        $pageData['submenu'] = 'Republica Dominicana';
-        $pageData['title'] = 'ncf-payment-types';
-        $pageData['icon'] = 'fa-solid fa-list';
-        
-        return $pageData;
-    }
-    
     public function addRestoreButton($viewName)
     {
         $restoreButton = [
@@ -57,7 +46,18 @@ class ListNCFTipoPago extends ListController
         ];
         $this->addButton($viewName, $restoreButton);
     }
-    
+
+    public function getPageData(): array
+    {
+        $pageData = parent::getPageData();
+        $pageData['menu'] = 'accounting';
+        $pageData['submenu'] = 'Republica Dominicana';
+        $pageData['title'] = 'ncf-payment-types';
+        $pageData['icon'] = 'fa-solid fa-list';
+        
+        return $pageData;
+    }
+
     protected function createViews()
     {
         $this->addView('ListNCFTipoPago-1', 'NCFTipoPago', 'sales', 'fa-solid fa-store');
@@ -72,12 +72,21 @@ class ListNCFTipoPago extends ListController
         $this->addOrderBy('ListNCFTipoPago-2', ['descripcion'], 'description');
         $this->addRestoreButton('ListNCFTipoPago-2');
     }
-    
+
     protected function execPreviousAction($action)
     {
         switch ($action) {
             case 'restore-data':
-                $this->views['ListNCFTipoPago-1']->model->restoreData();
+                if (false === $this->permissions->allowUpdate) {
+                    Tools::log()->warning('not-allowed-modify');
+                    break;
+                } elseif (false === $this->validateFormToken()) {
+                    break;
+                }
+                if (false === $this->views['ListNCFTipoPago-1']->model->restoreData()) {
+                    Tools::log()->error('record-save-error');
+                    break;
+                }
                 Tools::log()->notice('restored-original-data');
                 break;
             case 'busca_pago':
@@ -94,7 +103,7 @@ class ListNCFTipoPago extends ListController
                 parent::execPreviousAction($action);
         }
     }
-    
+
     protected function loadData($viewName, $view)
     {
         switch ($viewName) {

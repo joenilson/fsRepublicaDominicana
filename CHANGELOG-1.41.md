@@ -17,10 +17,15 @@ Localización contable y fiscal para República Dominicana. Esta versión corrig
   - Si la empresa no tiene un rango activo con números libres para ese tipo de comprobante, la factura no se guarda y se muestra un error.
 - **Número estable en las compras de emisión propia (11, 13, 41 y 43).** Al volver a guardar la factura con el mismo tipo, conserva su número y su vencimiento. Antes, cada guardado consumía otro número del rango, también con una sola empresa.
   - Si se cambia a otro de estos tipos, toma el siguiente número del rango del tipo nuevo. El número anterior no se reutiliza.
+- ***Restaurar datos originales* en Tipos de Pago.** El botón vuelve a cargar los tipos de pago. Antes dejaba el catálogo vacío.
+  - Si lo usó en una versión anterior, puede tener ese catálogo vacío: pulse de nuevo el botón después de actualizar.
+  - Si la restauración falla, los catálogos de tipos de comprobante, pago, movimiento y anulación se quedan como estaban y se muestra un error.
+- Mejoras de seguridad.
 
 ---
 
 ## Cambios internos
 - `CommonModelFunctions::setCFRango()` busca el rango con la empresa del documento. Su firma no cambia.
-- La acción `busca_correlativo` de `EditFacturaCliente` y `EditFacturaProveedor` acepta el parámetro opcional `idempresa`. Sin él, usa la empresa del usuario, como antes.
+- La acción `busca_correlativo` de `EditFacturaCliente` y `EditFacturaProveedor` acepta el parámetro opcional `idempresa`. Sin él, usa la empresa del usuario, como antes. De cada rango devuelve solo `fechavencimiento`.
+- Se eliminan la acción obsoleta `busca_tipo` y la acción `busca_correlativo` de `ListNCFRango`. El plugin ya no las usaba.
 - El selector `tipocomprobante` de las facturas incluye el atributo `data-idempresa`.

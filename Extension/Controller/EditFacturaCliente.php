@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2020-2026 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2020-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -36,12 +36,8 @@ class EditFacturaCliente
                     $this->setTemplate(false);
                     CommonFunctionsDominicanRepublic::ncfTipoCliente($_REQUEST['codcliente']);
                     break;
-                // @deprecated since 1.37: busca_tipo, busca_movimiento, busca_tipoanulacion y busca_pago
+                // @deprecated since 1.37: busca_movimiento, busca_tipoanulacion y busca_pago
                 // ya no las llama el JavaScript del plugin. Se eliminarán en 1.38.
-                case 'busca_tipo':
-                    $this->setTemplate(false);
-                    CommonFunctionsDominicanRepublic::ncfTipoComprobante($_REQUEST['tipodocumento']);
-                    break;
                 case 'busca_movimiento':
                     $this->setTemplate(false);
                     CommonFunctionsDominicanRepublic::ncfTipoMovimiento($_REQUEST['tipomovimiento']);

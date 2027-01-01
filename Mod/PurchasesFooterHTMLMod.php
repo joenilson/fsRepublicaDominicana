@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2022-2026 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2022-2027 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -161,7 +161,7 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
             . '<div class="mb-2">'
             . $i18n->trans('desc-ecf_codigo_seguridad')
             . '<div class="input-group">'
-            . '<input type="text" ' . $attributes . ' value="' . $model->ecf_codigo_seguridad . '" class="form-control"/>'
+            . '<input type="text" ' . $attributes . ' value="' . Tools::noHtml($model->ecf_codigo_seguridad) . '" class="form-control"/>'
             . '</div>'
             . '</div>'
             . '</div>';
@@ -268,7 +268,7 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
                 continue;
             }
             $selected = ($row->codigo === $model->ncfcodigomodificacion) ? ' selected=""' : '';
-            $options[] = '<option value="' . $row->codigo . '"' . $selected . '>'
+            $options[] = '<option value="' . Tools::noHtml($row->codigo) . '"' . $selected . '>'
                 . $row->codigo . ' - ' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
@@ -308,8 +308,8 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
         $options = ['<option value="">------</option>'];
         foreach ($tipoAnulacion as $row) {
             $options[] = ($row->codigo === $invoiceTipoAnulacion) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
         $attributes = $model->editable ? 'name="ncftipoanulacion"' : 'name="ncftipoanulacion" readonly=""';
@@ -334,8 +334,8 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
         $options = ['<option value="">------</option>'];
         foreach ($tipoMovimiento as $row) {
             $options[] = ($row->codigo === $invoiceTipoMovimiento) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
         $attributes = $model->editable ? 'name="ncftipomovimiento" required=""' : 'disabled=""';
@@ -366,8 +366,8 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
         $options = ['<option value="">------</option>'];
         foreach ($tipoPago as $row) {
             $options[] = ($row->codigo === $invoiceTipoPago) ?
-                '<option value="' . $row->codigo . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->codigo . '">' . $row->descripcion . '</option>';
+                '<option value="' . Tools::noHtml($row->codigo) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->codigo) . '">' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
         $attributes = $model->editable ? 'name="ncftipopago" required=""' : 'disabled=""';
@@ -387,7 +387,7 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
             . '<div class="mb-3">'
             . $i18n->trans('desc-numeroncf-purchases')
             . '<div class="input-group">'
-            . '<input type="text" ' . $attributes . ' value="' . $model->numeroncf . '" class="form-control"/>'
+            . '<input type="text" ' . $attributes . ' value="' . Tools::noHtml($model->numeroncf) . '" class="form-control"/>'
             . '<button class="btn ' . $btnColor . ' btn-spin-action" id="btnVerifyNCF"'
             . 'onclick="purchasesNCFVerify()" '
             . 'title="' . $i18n->trans('verify-numproveedor')
@@ -421,8 +421,8 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
         $options = ['<option value="">------</option>'];
         foreach ($tipoComprobante as $row) {
             $options[] = ($row->tipocomprobante === $invoiceTipoComprobante) ?
-                '<option value="' . $row->tipocomprobante . '" selected="">' . $row->descripcion . '</option>' :
-                '<option value="' . $row->tipocomprobante . '">' . $row->descripcion . '</option>';
+                '<option value="' . Tools::noHtml($row->tipocomprobante) . '" selected="">' . Tools::noHtml($row->descripcion) . '</option>' :
+                '<option value="' . Tools::noHtml($row->tipocomprobante) . '">' . Tools::noHtml($row->descripcion) . '</option>';
         }
 
         $attributes = ($model->editable || $model->numeroncf === '') ? 'name="tipocomprobante" required="" data-own-types="'

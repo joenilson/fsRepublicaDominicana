@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -20,7 +20,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Model;
 
-use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Core\Template\ModelClass;
 use FacturaScripts\Core\Template\ModelTrait;
@@ -54,50 +54,47 @@ class NCFTipo extends ModelClass
     public const TIPOS_ECF = ['31', '32', '33', '34', '41', '43', '44', '45', '46', '47'];
 
     /**
-     * Tipo de comprobante de la nota de crédito que corrige un comprobante del tipo indicado:
-     * 34 para los electrónicos y 04 para los demás.
-     */
-    public static function tipoNotaCredito(?string $tipocomprobante): string
-    {
-        return in_array($tipocomprobante, self::TIPOS_ECF, true) ? '34' : '04';
-    }
-    
-    /**
      * Movement Class can be sum or rest suma|resta
      * @var string
      */
     public $clasemovimiento;
+
     /**
      * If the NCF Type is about purchase movement then must to have an X as value
      * @var string
      */
     public $compras;
+
     /**
      * If the NCF Type is about regular sales or purchase movements then must to have an X as value
      * @var string
      */
     public $contribuyente;
+
     /**
      * The description of the NCF Type
      * @var string
      */
     public $descripcion;
+
     /**
      * The status of the record
      * @var bool
      */
     public $estado;
-    /**
-     * If the NCF Type is about sales movement then must to have an X as value
-     * @var string
-     */
-    public $ventas;
+
     /**
      * This is the key value that contains the two code type of document
      * @var string
      */
     public $tipocomprobante;
-    
+
+    /**
+     * If the NCF Type is about sales movement then must to have an X as value
+     * @var string
+     */
+    public $ventas;
+
     /**
      * List of NCF types
      * @var array
@@ -158,32 +155,28 @@ class NCFTipo extends ModelClass
         ['tipocomprobante' => '46', 'descripcion' => 'COMPROBANTE ELECTRÓNICO PARA EXPORTACIONES', 'clasemovimiento' => 'suma', 'ventas' => 'Y', 'compras' => 'Y', 'contribuyente' => 'Y', 'estado' => true ],
         ['tipocomprobante' => '47', 'descripcion' => 'COMPROBANTE ELECTRÓNICO PARA PAGOS AL EXTERIOR', 'clasemovimiento' => 'suma', 'ventas' => 'N', 'compras' => 'Y', 'contribuyente' => 'Y', 'estado' => true ],
     );
-    
-    /**
-     * @return string
-     */
-    public static function primaryColumn(): string
-    {
-        return 'tipocomprobante';
-    }
-    
-    /**
-     * @return string
-     */
-    public static function tableName(): string
-    {
-        return 'rd_ncftipo';
-    }
 
-    public static function allVentas(): array
+    public function allByType($type = "ventas")
     {
-        $where = [Where::eq('ventas', 'Y')];
-        return (new NCFTipo)->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
+        $where = [Where::eq($type, 'Y')];
+        return $this->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
     }
 
     public static function allCompras()
     {
         $where = [Where::eq('compras', 'Y')];
+        return (new NCFTipo)->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
+    }
+
+    public function allFor($type = "ventas", $movimiento = "suma")
+    {
+        $where = [Where::eq($type, 'Y'),Where::eq('clasemovimiento', $movimiento)];
+        return $this->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
+    }
+
+    public static function allVentas(): array
+    {
+        $where = [Where::eq('ventas', 'Y')];
         return (new NCFTipo)->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
     }
 
@@ -219,29 +212,33 @@ class NCFTipo extends ModelClass
             "('47','COMPROBANTE ELECTRÓNICO PARA PAGOS AL EXTERIOR',true,'suma','N','Y','Y');";
         return($sql);
     }
-    
-    public function restoreData()
+
+    /**
+     * @return string
+     */
+    public static function primaryColumn(): string
     {
-        $dataBase = new DataBase();
-        $sqlClean = "DELETE FROM " . $this->tableName() . ";";
-        $dataBase->exec($sqlClean);
-        foreach ($this->arrayComprobantes as $arrayItem) {
-            $initialData = new NCFTipo($arrayItem);
-            $initialData->save();
-        }
+        return 'tipocomprobante';
+    }
+
+    /**
+     * Restaura los tipos de comprobante originales.
+     *
+     * @return bool false si falla; el catálogo no cambia
+     */
+    public function restoreData(): bool
+    {
+        $done = CommonModelFunctions::restoreCatalog(self::class, $this->arrayComprobantes);
         $this->clear();
+        return $done;
     }
 
-    public function allFor($type = "ventas", $movimiento = "suma")
+    /**
+     * @return string
+     */
+    public static function tableName(): string
     {
-        $where = [Where::eq($type, 'Y'),Where::eq('clasemovimiento', $movimiento)];
-        return $this->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
-    }
-
-    public function allByType($type = "ventas")
-    {
-        $where = [Where::eq($type, 'Y')];
-        return $this->all($where, ['tipocomprobante' => 'ASC'], 0, 50);
+        return 'rd_ncftipo';
     }
 
     public function tipoCliente($codcliente)
@@ -250,6 +247,15 @@ class NCFTipo extends ModelClass
         $clientes = new Cliente();
         $cliente = $clientes->get($codcliente);
         return ['tipocomprobante' => $cliente->tipocomprobante, 'ncftipopago' => $cliente->ncftipopago];
+    }
+
+    /**
+     * Tipo de comprobante de la nota de crédito que corrige un comprobante del tipo indicado:
+     * 34 para los electrónicos y 04 para los demás.
+     */
+    public static function tipoNotaCredito(?string $tipocomprobante): string
+    {
+        return in_array($tipocomprobante, self::TIPOS_ECF, true) ? '34' : '04';
     }
 
     public function tipoProveedor($codproveedor)

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -33,17 +33,6 @@ use FacturaScripts\Plugins\fsRepublicaDominicana\Model\NCFTipoMovimiento;
  */
 class ListNCFTipoMovimiento extends ListController
 {
-    public function getPageData(): array
-    {
-        $pageData = parent::getPageData();
-        $pageData['menu'] = 'accounting';
-        $pageData['submenu'] = 'Republica Dominicana';
-        $pageData['title'] = 'ncf-movement-types';
-        $pageData['icon'] = 'fa-solid fa-list';
-        
-        return $pageData;
-    }
-    
     public function addRestoreButton($viewName)
     {
         $restoreButton = [
@@ -58,7 +47,18 @@ class ListNCFTipoMovimiento extends ListController
         ];
         $this->addButton($viewName, $restoreButton);
     }
-    
+
+    public function getPageData(): array
+    {
+        $pageData = parent::getPageData();
+        $pageData['menu'] = 'accounting';
+        $pageData['submenu'] = 'Republica Dominicana';
+        $pageData['title'] = 'ncf-movement-types';
+        $pageData['icon'] = 'fa-solid fa-list';
+        
+        return $pageData;
+    }
+
     protected function createViews()
     {
         $this->addView(
@@ -78,12 +78,21 @@ class ListNCFTipoMovimiento extends ListController
         $this->addOrderBy('ListNCFTipoMovimiento-2', ['descripcion'], 'description');
         $this->addRestoreButton('ListNCFTipoMovimiento-2');
     }
-    
+
     protected function execPreviousAction($action)
     {
         switch ($action) {
             case 'restore-data':
-                $this->views['ListNCFTipoMovimiento-1']->model->restoreData();
+                if (false === $this->permissions->allowUpdate) {
+                    Tools::log()->warning('not-allowed-modify');
+                    break;
+                } elseif (false === $this->validateFormToken()) {
+                    break;
+                }
+                if (false === $this->views['ListNCFTipoMovimiento-1']->model->restoreData()) {
+                    Tools::log()->error('record-save-error');
+                    break;
+                }
                 Tools::log()->notice('restored-original-data');
                 break;
             case 'busca_movimiento':
@@ -101,7 +110,7 @@ class ListNCFTipoMovimiento extends ListController
                 parent::execPreviousAction($action);
         }
     }
-    
+
     protected function loadData($viewName, $view)
     {
         switch ($viewName) {

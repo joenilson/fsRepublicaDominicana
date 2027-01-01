@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -23,7 +23,6 @@ namespace FacturaScripts\Plugins\fsRepublicaDominicana\Controller;
 
 use FacturaScripts\Core\Lib\ExtendedController\ListController;
 use FacturaScripts\Core\Tools;
-use FacturaScripts\Core\Where;
 
 /**
  * Description of ListNCFTipo
@@ -32,16 +31,6 @@ use FacturaScripts\Core\Where;
  */
 class ListNCFTipo extends ListController
 {
-    public function getPageData(): array
-    {
-        $pageData = parent::getPageData();
-        $pageData['menu'] = 'accounting';
-        $pageData['submenu'] = 'Republica Dominicana';
-        $pageData['title'] = 'ncf-types';
-        $pageData['icon'] = 'fa-solid fa-list';
-        return $pageData;
-    }
-    
     public function addRestoreButton($viewName)
     {
         $restoreButton = [
@@ -56,7 +45,17 @@ class ListNCFTipo extends ListController
         ];
         $this->addButton($viewName, $restoreButton);
     }
-    
+
+    public function getPageData(): array
+    {
+        $pageData = parent::getPageData();
+        $pageData['menu'] = 'accounting';
+        $pageData['submenu'] = 'Republica Dominicana';
+        $pageData['title'] = 'ncf-types';
+        $pageData['icon'] = 'fa-solid fa-list';
+        return $pageData;
+    }
+
     protected function createViews()
     {
         $this->addView('ListNCFTipo', 'NCFTipo');
@@ -64,23 +63,22 @@ class ListNCFTipo extends ListController
         $this->addOrderBy('ListNCFTipo', ['tipocomprobante', 'descripcion'], 'tipocomprobante');
         $this->addRestoreButton('ListNCFTipo');
     }
-    
+
     protected function execPreviousAction($action)
     {
         switch ($action) {
             case 'restore-data':
-                $this->views['ListNCFTipo']->model->restoreData();
-                Tools::log()->notice('restored-original-data');
-                break;
-            case 'busca_tipo':
-                $this->setTemplate(false);
-                $where = [Where::eq($_REQUEST['tipodocumento'], 'Y')];
-                $tipocomprobantes = $this->views['ListNCFTipo']->model->all($where);
-                if ($tipocomprobantes) {
-                    echo json_encode(['tipocomprobantes' => $tipocomprobantes], JSON_THROW_ON_ERROR);
-                } else {
-                    echo '';
+                if (false === $this->permissions->allowUpdate) {
+                    Tools::log()->warning('not-allowed-modify');
+                    break;
+                } elseif (false === $this->validateFormToken()) {
+                    break;
                 }
+                if (false === $this->views['ListNCFTipo']->model->restoreData()) {
+                    Tools::log()->error('record-save-error');
+                    break;
+                }
+                Tools::log()->notice('restored-original-data');
                 break;
             case 'busca_infocliente':
                 $this->setTemplate(false);

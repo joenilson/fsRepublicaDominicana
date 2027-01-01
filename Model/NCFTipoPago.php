@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (C) 2019 Joe Zegarra.
+ * Copyright (C) 2019-2027 Joe Zegarra.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -21,7 +21,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Model;
 
-use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII\CommonModelFunctions;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Core\Template\ModelClass;
 use FacturaScripts\Core\Template\ModelTrait;
@@ -36,29 +36,7 @@ use FacturaScripts\Core\Tools;
 class NCFTipoPago extends ModelClass
 {
     use ModelTrait;
-    /**
-     * two digit string to identify the Payment Type
-     * sales|purchase 01|02 options
-     * @var string
-     */
-    public $tipopago;
-    /**
-     * two digit string to identify the Payment Code
-     * @var string
-     */
-    public $codigo;
-    /**
-     * The description of the Payment Type
-     * @var string
-     */
-    public $descripcion;
-    /**
-     * The status of the record
-     * @var bool
-     */
-    public $estado;
 
-    
     /**
      * List of Payment types
      * @var array
@@ -79,23 +57,38 @@ class NCFTipoPago extends ModelClass
         ['tipopago'=>'02','codigo' => '06', 'descripcion' => 'NOTA DE CREDITO','estado'=>true],
         ['tipopago'=>'02','codigo' => '07', 'descripcion' => 'MIXTO','estado'=>true]
     ];
-    
+
     /**
-     * @return string
+     * two digit string to identify the Payment Code
+     * @var string
      */
-    public static function primaryColumn(): string
-    {
-        return 'codigo';
-    }
-    
+    public $codigo;
+
     /**
-     * @return string
+     * The description of the Payment Type
+     * @var string
      */
-    public static function tableName(): string
+    public $descripcion;
+
+    /**
+     * The status of the record
+     * @var bool
+     */
+    public $estado;
+
+    /**
+     * two digit string to identify the Payment Type
+     * sales|purchase 01|02 options
+     * @var string
+     */
+    public $tipopago;
+
+    public function findAllByTipopago(string $tipopago)
     {
-        return 'rd_ncftipopagos';
+        $where = [Where::eq('tipopago', $tipopago)];
+        return $this->all($where, ['codigo' => 'ASC'], 0, 50);
     }
-    
+
     /**
      * @return string
      */
@@ -118,22 +111,32 @@ class NCFTipoPago extends ModelClass
             "('02','06','NOTA DE CREDITO',true), " .
             "('02','07','MIXTO',true);";
     }
-    
-    public function restoreData()
+
+    /**
+     * @return string
+     */
+    public static function primaryColumn(): string
     {
-        $dataBase = new DataBase();
-        $sqlClean = "DELETE FROM " . $this->tableName() . ";";
-        $dataBase->exec($sqlClean);
-        foreach ($this->arrayTipos as $arrayItem) {
-            $initialData = new NCFTipoMovimiento($arrayItem);
-            $initialData->save();
-        }
-        $this->clear();
+        return 'codigo';
     }
 
-    public function findAllByTipopago(string $tipopago)
+    /**
+     * Restaura los tipos de pago originales.
+     *
+     * @return bool false si falla; el catálogo no cambia
+     */
+    public function restoreData(): bool
     {
-        $where = [Where::eq('tipopago', $tipopago)];
-        return $this->all($where, ['codigo' => 'ASC'], 0, 50);
+        $done = CommonModelFunctions::restoreCatalog(self::class, $this->arrayTipos);
+        $this->clear();
+        return $done;
+    }
+
+    /**
+     * @return string
+     */
+    public static function tableName(): string
+    {
+        return 'rd_ncftipopagos';
     }
 }

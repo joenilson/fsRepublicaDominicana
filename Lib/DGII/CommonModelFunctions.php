@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2025 Joe Nilson <joenilson at gmail.com>
+ * Copyright (C) 2025-2027 Joe Nilson <joenilson at gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -17,6 +17,7 @@
 
 namespace FacturaScripts\Plugins\fsRepublicaDominicana\Lib\DGII;
 
+use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\EstadoDocumento;
@@ -24,6 +25,35 @@ use FacturaScripts\Dinamic\Model\Retencion;
 
 class CommonModelFunctions
 {
+    /**
+     * Sustituye todos los registros de un catálogo por los originales, en una sola transacción.
+     *
+     * @param string $modelClass clase del modelo del catálogo
+     * @param array $rows registros originales, cada uno como [campo => valor]
+     * @return bool false si no se puede borrar o guardar algún registro; en ese caso el catálogo no cambia, salvo
+     *              que ya hubiera una transacción abierta: entonces debe deshacerla quien la abrió
+     */
+    public static function restoreCatalog(string $modelClass, array $rows): bool
+    {
+        $dataBase = new DataBase();
+        $ownTransaction = false === $dataBase->inTransaction();
+        if ($ownTransaction) {
+            $dataBase->beginTransaction();
+        }
+
+        $done = $dataBase->exec('DELETE FROM ' . $modelClass::tableName() . ';');
+        foreach ($rows as $row) {
+            $done = $done && (new $modelClass($row))->save();
+        }
+
+        if ($ownTransaction && $done) {
+            return $dataBase->commit();
+        } elseif ($ownTransaction) {
+            $dataBase->rollback();
+        }
+        return $done;
+    }
+
     /**
      * Devuelve a la línea el código de la retención de ITBIS del cliente o proveedor.
      *

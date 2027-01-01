@@ -129,10 +129,12 @@ class FacturaProveedor
             }
 
             $this->tipocomprobante = $_REQUEST['tipocomprobanter'] ?? $this->tipocomprobante;
-            $this->numeroncf = $_REQUEST['numeroncfr'] ?? $this->numeroncf;
+            $this->numeroncf = Tools::noHtml($_REQUEST['numeroncfr'] ?? $this->numeroncf);
             $this->ecf_fecha_firma = $_REQUEST['ecf_fecha_firmar'] ?? $this->ecf_fecha_firma;
             $this->ecf_fecha_firma = (empty($this->ecf_fecha_firma) ? null : $this->ecf_fecha_firma);
-            $this->ecf_codigo_seguridad = $_REQUEST['ecf_codigo_seguridadr'] ?? $this->ecf_codigo_seguridad;
+            $this->ecf_codigo_seguridad = Tools::noHtml(
+                $_REQUEST['ecf_codigo_seguridadr'] ?? $this->ecf_codigo_seguridad
+            );
             $tipocomprobante = $this->tipocomprobante;
             if ($tipocomprobante && \in_array($tipocomprobante, $ArrayTipoNCFCompras, true)) {
                 // Se relee de la base de datos: loadFromData() puede cambiar los valores de getOriginal()

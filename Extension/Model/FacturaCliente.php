@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2020-2026 joenilson.
+ * Copyright (C) 2020-2027 joenilson.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -156,6 +156,8 @@ class FacturaCliente
                 return false;
             }
 
+            $this->numeroncf = Tools::noHtml($this->numeroncf);
+            $this->ecf_codigo_seguridad = Tools::noHtml($this->ecf_codigo_seguridad);
             $this->tipocomprobante = $this->tipocomprobante ?? $actualCliente->tipocomprobante;
             $this->tipocomprobante = $_REQUEST['tipocomprobanter'] ?? $this->tipocomprobante;
             $this->ecf_fecha_firma = $_REQUEST['ecf_fecha_firmar'] ?? $this->ecf_fecha_firma;
