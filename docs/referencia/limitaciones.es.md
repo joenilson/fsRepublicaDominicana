@@ -12,8 +12,12 @@
 
 ## Notas de crédito y débito
 
-- Los selectores de *Factura a Modificar* y *Código de Modificación* en la factura aparecen solo con el tipo
-  **33**. La nota de débito física (03) no los muestra.
+- *Factura a Modificar* aparece solo con el tipo **33**. *Código de Modificación* aparece con los tipos 33 y 34; la
+  nota de débito física (03) y la de crédito física (04) no lo muestran.
+- Las notas 34 guardadas desde la pantalla con la versión 1.41 pueden haber perdido su código de modificación. Las
+  notas 33 de venta creadas con una versión anterior pueden haber perdido además el tipo de pago, el tipo de
+  movimiento, la fecha de firma y el código de seguridad. El plugin no los recupera solo; ver
+  [versión 1.42](../novedades/version-1-42.md).
 - Los códigos de modificación **4** y **5** (facturas 31 y 32) existen en el catálogo, pero hoy no se pueden elegir
   desde una pantalla.
 - Las notas de débito no se generan desde *Devoluciones*.

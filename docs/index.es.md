@@ -25,12 +25,13 @@ impuestos adicionales (ISC, CDT, propina legal) y los reportes 606, 607 y 608 de
 3. [Rangos de NCF](configuracion/rangos.md): cargar las autorizaciones de la DGII.
 4. [Facturas de venta](facturas/ventas.md) y [de compra](facturas/compras.md).
 
-!!! tip "Novedades de la versión 1.41"
-    El rango de NCF sale de la empresa de la factura, y las compras de emisión propia conservan su número al volver a
-    guardarlas. Al actualizar, cargue los rangos de cada empresa. Ver [versión 1.41](novedades/version-1-41.md).
+!!! tip "Novedades de la versión 1.42"
+    El código de modificación de las notas 34 se conserva al guardar, en ventas y en compras, y la nota de débito 33 de
+    venta ya no pierde sus datos en el primer guardado. Al actualizar, revise las notas guardadas con la 1.41. Ver
+    [versión 1.42](novedades/version-1-42.md).
 
 !!! info "Versión documentada"
-    Esta documentación corresponde al plugin **1.41** sobre FacturaScripts **2026.95**.
+    Esta documentación corresponde al plugin **1.42** sobre FacturaScripts **2026.95**.
     Las capturas se generan automáticamente contra una instalación limpia con datos sintéticos
     (ver [Cómo se genera esta documentación](desarrollo/documentacion.md)).
 

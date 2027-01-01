@@ -28,12 +28,13 @@ and the DGII 606, 607 and 608 reports to FacturaScripts.
 3. [NCF ranges](configuracion/rangos.md): load your DGII authorizations.
 4. [Sales invoices](facturas/ventas.md) and [purchase invoices](facturas/compras.md).
 
-!!! tip "What's new in version 1.41"
-    NCF ranges now come from the invoice's company, and own-issue purchases keep their number when saved again.
-    After updating, load the ranges of each company. See [version 1.41](novedades/version-1-41.md).
+!!! tip "What's new in version 1.42"
+    The modification code of 34 notes is kept when saved, for sales and purchases, and a sales debit note 33 no longer
+    loses its data on the first save. After updating, review the notes saved with 1.41. See
+    [version 1.42](novedades/version-1-42.md).
 
 !!! info "Documented version"
-    This documentation covers plugin **1.41** on FacturaScripts **2026.95**.
+    This documentation covers plugin **1.42** on FacturaScripts **2026.95**.
 
 ## Support and contributing
 

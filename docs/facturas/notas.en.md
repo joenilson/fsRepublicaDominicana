@@ -42,7 +42,7 @@ In the **New return** form:
 | **Series** | *Rectifying* by default. |
 | **Receipt type** | 04 is proposed for paper invoices and 34 for electronic ones. |
 | **Cancellation type** | Reason, default *Product return*. |
-| **Modification code** | What the note corrects: 1, 2 or 3. See [codes](../referencia/codigos-modificacion.md). |
+| **Modification code** | What the note corrects: 1, 2 or 3. Only saved on the 34 note; with 04 it is discarded. See [codes](../referencia/codigos-modificacion.md). |
 | **Signing date / Security code** | e-CF data, when issued by another system. |
 | **To return** | Quantity per line. *Select → All* returns the whole invoice. |
 
@@ -67,8 +67,32 @@ inherited the customer's type and consumed a B01 NCF.
 
 ![Electronic debit note 33 with invoice to modify](../assets/img/nota-debito-33.png)
 
-The selectors are shown only when the type is 33 and are cleared if you switch to another type. On save the plugin
-validates that the invoice belongs to the same customer and company, and is not the document itself.
+On save the plugin validates that the invoice belongs to the same customer and company, and is not the document itself.
+
+When an electronic debit note 33 of a sale is saved for the first time with the invoice to modify already chosen, the
+plugin keeps the code, the payment type, the movement type, the signing date and the security code.
+
+### Changing the type by hand
+
+The **Modification code** selector appears with types 33 and 34; **Invoice to modify** appears only with 33.
+When you change the type on the invoice, each selector that becomes hidden is cleared, and the one that stays visible
+keeps its value:
+
+| Change | Invoice to modify | Modification code |
+|--------|-------------------|-------------------|
+| 33 → 34 | Hidden and cleared | Kept |
+| 34 → 33 | Shown empty | Kept |
+| 34 → 04 | Stays hidden | Hidden and cleared |
+| 04 → 34 | Stays hidden | Shown empty |
+
+On an electronic credit note 34 the code is also shown on the invoice and can be changed while the note is editable. The
+original invoice of a 34 note is not changed from the form: the return sets it.
+
+## Purchase returns
+
+The **Returns** tab of a purchase invoice works the same way. Without another type, it proposes 04. The modification code
+is saved only if the type is 34; with 04 it is discarded. On save, the note is linked to the original invoice, with its
+due date, payment type and movement type. In the version 1.42 test, the NCF field of the note was empty after saving.
 
 ## Where it is reported
 

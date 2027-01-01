@@ -12,8 +12,12 @@
 
 ## Credit and debit notes
 
-- The *Invoice to modify* and *Modification code* selectors on the invoice appear only with type **33**. The paper
-  debit note (03) does not show them.
+- *Invoice to modify* appears only with type **33**. *Modification code* appears with types 33 and 34; the paper
+  debit note (03) and the paper credit note (04) do not show it.
+- Electronic credit notes 34 saved from the screen with version 1.41 may have lost their modification code. Electronic
+  debit notes 33 of sales created with an earlier version may also have lost the payment type, the movement type, the
+  signing date and the security code. The plugin does not recover them on its own; see
+  [version 1.42](../novedades/version-1-42.md).
 - Modification codes **4** and **5** (invoices 31 and 32) exist in the catalog, but today they cannot be picked
   from a screen.
 - Debit notes are not generated from *Returns*.

@@ -13,7 +13,8 @@ They state **what a credit or debit note corrects**, or the context of certain r
 
 ## Where it is chosen
 
-- **Credit notes**: the *New return* form on the [Returns](../facturas/notas.md) tab.
+- **Electronic credit notes (34)**: the *New return* form on the [Returns](../facturas/notas.md) tab.
+  It is also shown and can be changed on the invoice while it is editable.
 - **Debit notes (33)**: next to *Invoice to modify* on the new invoice.
 
 ## Rules
@@ -22,4 +23,7 @@ They state **what a credit or debit note corrects**, or the context of certain r
 - For types 31 and 32, codes 4 and 5 exist in the catalog, but today no selector on the invoice lets you pick them
   from the screen.
 - If the type is not a note (or 31/32 with its code), the field stays empty.
+- With type 04 (paper credit note) the code is not saved.
+- A **disabled** code stops being offered when choosing it on the invoice. A document that already has it keeps showing
+  it selected and keeps it when saved again. Other inactive codes do not appear.
 - The chosen code is printed on the PDF together with the modified NCF.
