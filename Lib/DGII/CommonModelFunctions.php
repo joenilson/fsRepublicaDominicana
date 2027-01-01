@@ -24,21 +24,6 @@ use FacturaScripts\Dinamic\Model\Retencion;
 
 class CommonModelFunctions
 {
-    public static function setCFRango($actualBusinessContact, $ncfrango, $tipocomprobante, &$document): bool
-    {
-        $ncfRangoToUse = $ncfrango->getByTipoComprobante($actualBusinessContact->idempresa, $tipocomprobante);
-        if (!$ncfRangoToUse) {
-            Tools::log()->error("no-ncf-range-for-$tipocomprobante");
-            return false;
-        }
-        $ncf = $ncfRangoToUse->generateNCF();
-        $document->numeroncf = $ncf;
-        $document->ncffechavencimiento = $ncfRangoToUse->fechavencimiento;
-        $document->tipocomprobante = $ncfRangoToUse->tipocomprobante;
-        $ncfRangoToUse->correlativo++;
-        return $ncfRangoToUse->save();
-    }
-
     /**
      * Devuelve a la línea el código de la retención de ITBIS del cliente o proveedor.
      *
@@ -69,6 +54,34 @@ class CommonModelFunctions
         if (RetencionCalculator::isItbisLineIrpf((float)$retention->porcentaje, (float)$line->iva, (float)$line->irpf)) {
             $line->codretencion = $retention->codretencion;
         }
+    }
+
+    /**
+     * Asigna al documento el siguiente número del rango de su empresa y avanza el correlativo del rango.
+     *
+     * La empresa sale del documento ($document->idempresa), no del cliente o proveedor ni de la predeterminada.
+     *
+     * @param mixed $actualBusinessContact cliente o proveedor; no se usa, se conserva por compatibilidad
+     * @param \FacturaScripts\Plugins\fsRepublicaDominicana\Model\NCFRango $ncfrango
+     * @param string $tipocomprobante
+     * @param \FacturaScripts\Core\Model\Base\BusinessDocument $document recibe numeroncf, ncffechavencimiento y
+     *                                                                   tipocomprobante
+     * @return bool false si la empresa no tiene un rango activo con números libres (registra el error
+     *              no-ncf-range-for-XX y no cambia el documento) o si no se puede guardar el rango
+     */
+    public static function setCFRango($actualBusinessContact, $ncfrango, $tipocomprobante, &$document): bool
+    {
+        $ncfRangoToUse = $ncfrango->getByTipoComprobante($document->idempresa, $tipocomprobante);
+        if (!$ncfRangoToUse) {
+            Tools::log()->error("no-ncf-range-for-$tipocomprobante");
+            return false;
+        }
+        $ncf = $ncfRangoToUse->generateNCF();
+        $document->numeroncf = $ncf;
+        $document->ncffechavencimiento = $ncfRangoToUse->fechavencimiento;
+        $document->tipocomprobante = $ncfRangoToUse->tipocomprobante;
+        $ncfRangoToUse->correlativo++;
+        return $ncfRangoToUse->save();
     }
 
     /**

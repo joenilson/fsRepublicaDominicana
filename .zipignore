@@ -2,6 +2,12 @@
 docs/
 docs-tools/
 Test/release/
+Test/entorno-pruebas/
+Test/diagnostico/
+Test/master/
+Test/master-diagnostico/
+Test/ferd/
+specs/
 # Archivos de desarrollo (asistentes, IDE, documentación y lint)
 AGENTS.md
 CLAUDE.md

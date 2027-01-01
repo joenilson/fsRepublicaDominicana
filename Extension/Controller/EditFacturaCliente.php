@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (C) 2020 Joe Nilson <joenilson@gmail.com>
+ * Copyright (C) 2020-2026 Joe Nilson <joenilson@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -56,7 +56,11 @@ class EditFacturaCliente
                     break;
                 case 'busca_correlativo':
                     $this->setTemplate(false);
-                    CommonFunctionsDominicanRepublic::ncfCorrelativo($_REQUEST['tipocomprobante'], $this->empresa->idempresa);
+                    $idempresa = (int)($_REQUEST['idempresa'] ?? 0);
+                    CommonFunctionsDominicanRepublic::ncfCorrelativo(
+                        $_REQUEST['tipocomprobante'],
+                        $idempresa > 0 ? $idempresa : $this->empresa->idempresa
+                    );
                     break;
                 case 'busca_rnc':
                     $this->setTemplate(false);
@@ -87,6 +91,13 @@ class EditFacturaCliente
         };
     }
 
+    public function ncfmodificacion()
+    {
+        return function () {
+            return (new NCFModificacion())->all([], ['codigo' => 'ASC']);
+        };
+    }
+
     /**
      * Tipos de comprobante para devoluciones: solo notas de crédito (04 y 34).
      * Las notas de débito (03 y 33) se generan creando una nueva factura.
@@ -105,13 +116,6 @@ class EditFacturaCliente
     {
         return function () {
             return (new NCFTipoAnulacion())->all();
-        };
-    }
-
-    public function ncfmodificacion()
-    {
-        return function () {
-            return (new NCFModificacion())->all([], ['codigo' => 'ASC']);
         };
     }
 }
