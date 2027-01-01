@@ -6,8 +6,8 @@
 | T06 | probada | 1 | |
 | T03 | probada | 1 | Test/main 199/199; multiempresa 96/96 con FeRepublicaDominicana; casos 1 y 2 fallan con master. Sin probar: navegador, MySQL, asientos de la segunda empresa |
 | T04 | pendiente | 0 | |
-| T07 | pendiente | 0 | |
-| T08 | pendiente | 0 | |
+| T07 | hecha | 1 | `f443dc6` |
+| T08 | en curso | 1 | El guardián bloquea a fs-documentador en README, mkdocs.yml y CHANGELOG: los escribe fs-desarrollador; docs/ hecho |
 | T09 | pendiente | 0 | |
 
 Commits: `a9a0fd8` (fix, T01/T02/T06), `9ec46a0` (pruebas, T03/T05). El guardián bloqueó órdenes fuera de rol (consultas del desarrollador, podman del tester, sed y opciones de commit del orquestador); no se rodearon.
