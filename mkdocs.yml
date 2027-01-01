@@ -64,6 +64,7 @@ plugins:
             Inicio: Home
             Instalación: Installation
             Novedades: What's new
+            "Versión 1.42: código de modificación en las notas": "Version 1.42: modification code on notes"
             "Versión 1.41: rangos por empresa y compras": "Version 1.41: NCF ranges by company and purchases"
             "Versión 1.40: retenciones": "Version 1.40: withholdings"
             Configuración: Configuration
@@ -95,6 +96,7 @@ nav:
   - Inicio: index.md
   - Instalación: instalacion.md
   - Novedades:
+      - "Versión 1.42: código de modificación en las notas": novedades/version-1-42.md
       - "Versión 1.41: rangos por empresa y compras": novedades/version-1-41.md
       - "Versión 1.40: retenciones": novedades/version-1-40.md
   - Configuración:

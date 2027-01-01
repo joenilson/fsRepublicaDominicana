@@ -142,3 +142,126 @@ El vencimiento sigue al número: si se conserva el número, se conserva el venci
 - Hecha cuando: el informe cubre la versión y revisa en especial el parámetro `idempresa` de `busca_correlativo` (conversión a entero, acceso a rangos de otra empresa) y que `specs/` no viaje en el ZIP. No quedan hallazgos críticos ni altos. Si se cambia código por ella, se repiten T03 y T09.
 
 La etiqueta, el ZIP, el envío a GitHub y la publicación son de Joe: no forman parte de estas tareas.
+
+## Fase 5 · Versión 1.42: código de modificación en las notas de crédito
+
+Rama: `fix/codigo-modificacion-nota-credito`. La 1.41 ya está publicada.
+
+Orden: T10 y T11 en paralelo → T16 y T17 en paralelo → T12 → T13 y T14 en paralelo → T15. T16 y T17 se añadieron después, al encontrar T12 el fallo de la nota 33.
+
+Decisiones de Joe (2027-01-01):
+
+- **D4:** se corrige en la 1.42 que el primer guardado de una nota de débito 33 de venta, con la factura a modificar ya elegida, borre el código y otros datos (T16). El fallo ya estaba en la 1.41.
+- **D5:** el selector muestra también el código guardado en el documento aunque esté inactivo, en 33 y 34 (T17).
+
+Fallo, indicado por Joe: al guardar desde la pantalla una nota de crédito electrónica (34), se borra su código de modificación y el selector no aparece. Ocurre en ventas y compras.
+
+| Tipo | Código de modificación | Factura a modificar |
+|---|---|---|
+| 33 | Selector visible; se guarda 1, 2 o 3 | Selector visible, como en la 1.41 |
+| 34 | Selector visible; se guarda 1, 2 o 3 | Selector oculto. La factura original la pone la devolución del núcleo y el formulario no la cambia |
+| Los demás, incluido 04 | Selector oculto; se guarda vacío | Selector oculto |
+
+«Notas de crédito» es aquí el tipo 34: `NCFModificacion::codigosPorTipoComprobante()` no admite códigos para el 04. El código sigue siendo opcional: si el usuario elige la opción vacía, se guarda vacío.
+
+Nombres compartidos, que no cambian: campos `ncfcodigomodificacion` e `idfacturarect`, contenedores `divNcfCodigoModificacion` y `divIdFacturaRect`, clase `d-none` para ocultar y función `toggleNotaDebitoFields`.
+
+### T10 · Conservar y mostrar el código de modificación en el 34
+- Agente: fs-desarrollador
+- Depende de: ninguna
+- Complejidad: alta
+- Archivos: Mod/SalesFooterHTMLMod.php, Mod/PurchasesFooterHTMLMod.php
+- Hecha cuando, en los dos archivos:
+  - `applyBefore()` conserva el código 1, 2 o 3 en los tipos 33 y 34, y lo deja vacío en los demás.
+  - `ncfCodigoModificacion()` muestra el selector en 33 y 34, con el código guardado seleccionado.
+  - `facturaModificada()` y la asignación de `idfacturarect` y `codigorect` siguen siendo solo para el 33.
+  - No cambian las extensiones de modelo, `NCFModificacion` ni las firmas públicas.
+
+### T11 · Mostrar el código al elegir el tipo 34 en pantalla
+- Agente: fs-ux
+- Depende de: ninguna
+- Complejidad: normal
+- Archivos: Assets/JS/fsrd-taxes.js
+- Hecha cuando:
+  - `toggleNotaDebitoFields()` muestra `divNcfCodigoModificacion` en 33 y 34, y `divIdFacturaRect` solo en 33.
+  - Cada selector se vacía solo cuando queda oculto: al pasar de 33 a 34 se conserva el código y se vacía la factura a modificar.
+  - Funciona igual al cambiar el tipo a mano y al cargar un XML, sin tocar `fsrd-ncf.js` ni `fsrd-ecf.js`.
+  - No cambian el nombre de la función ni su versión global, y los comentarios del archivo describen el comportamiento nuevo.
+
+### T16 · Conservar los datos de la nota de débito en su primer guardado
+- Agente: fs-desarrollador
+- Depende de: T10
+- Complejidad: alta
+- Archivos: Extension/Model/FacturaCliente.php
+- Causa: `saveBefore()` trata como devolución toda factura nueva con `codigorect` y llama a `cleanRefundData()`. `applyBefore()` asigna `codigorect` a la nota 33, así que también la limpia.
+- Regla: una factura nueva con `codigorect` es una nota de débito si su tipo es 33 y su `numeroncf` está vacío o es distinto del de la factura original. No se limpia. En cualquier otro caso se limpia, como en la 1.41.
+- No basta con mirar el tipo: la devolución del núcleo copia todos los datos de la original, así que la devolución de una nota 33 también llega con tipo 33 y con su número. Si no se limpiara, repetiría el NCF y no pasaría a 34.
+- Hecha cuando:
+  - Se cumple la regla y pasa `testNotaDeDebitoGuardaCodigoYFactura`.
+  - La nota 33 conserva código de modificación, tipo de pago, tipo de movimiento, fecha de firma y código de seguridad. Si trae número, conserva también el número y el vencimiento; si no, toma los dos del rango.
+  - No cambian `cleanRefundData()`, `applyBefore()` ni las compras.
+
+### T17 · Mostrar el código guardado aunque esté inactivo
+- Agente: fs-desarrollador
+- Depende de: T10
+- Complejidad: normal
+- Archivos: Mod/SalesFooterHTMLMod.php, Mod/PurchasesFooterHTMLMod.php
+- Hecha cuando, en los dos archivos:
+  - `ncfCodigoModificacion()` ofrece los códigos 1, 2 y 3 activos y, además, el que tenga el documento aunque esté inactivo, seleccionado y en su orden.
+  - No ofrece los demás códigos inactivos, ni el 4 ni el 5.
+  - No cambia `applyBefore()`.
+
+### T12 · Pruebas del código de modificación en notas
+- Agente: fs-tester
+- Depende de: T10, T11, T16, T17
+- Complejidad: alta
+- Archivos: Test/main/CodigoModificacionNotasTest.php (nuevo; ya tiene los casos 1 a 6, faltan el 7, el 8 y el 9)
+- Preparación: base de pruebas. Las pruebas limpian `$_REQUEST`, borran lo que crean y restauran el estado de los códigos que desactiven.
+- Hecha cuando pasan estos casos, en ventas y en compras salvo los que indican solo ventas, y se comprueba que el caso 1, la parte del tipo 34 del caso 6, el 7 y el 9 fallan con el código de `master` (sin cambiar de rama la carpeta de trabajo):
+  1. **Guardado en el 34:** una nota de crédito con factura original pasa por `applyBefore()` con el código 1, 2 o 3, se guarda y, al releerla de la base de datos, lo conserva.
+  2. **Volver a guardar el 34:** si el formulario no trae el campo, conserva el código; si trae otro válido, lo cambia; si lo trae vacío, queda vacío.
+  3. **Valores no admitidos:** en el 34, los códigos 4, 5 o uno inexistente quedan vacíos. En 03, 04, 31 y 32, enviar el código 1 también lo deja vacío.
+  4. **Factura original del 34:** si el formulario trae otra `idfacturarect`, no cambian `idfacturarect` ni `codigorect`.
+  5. **Nota de débito 33:** sigue guardando el código y la factura a modificar.
+  6. **Visibilidad con `renderField()`:** el selector de código se ve en 33 y 34, ofrece 1, 2 y 3 y marca el guardado; en los demás tipos lleva `d-none`. El de factura a modificar se ve solo en 33.
+  7. **Primer guardado de la nota 33 (solo ventas):** con la factura a modificar ya elegida, conserva código, tipo de pago, tipo de movimiento, fecha de firma y código de seguridad. Sin número, toma número y vencimiento del rango 33; con un número propio, conserva los dos. Se prueba sobre una factura original 31 y sobre otra nota 33.
+  8. **Devoluciones reales (solo ventas):** creadas como el núcleo (`loadFromData()` con los datos de la original y `dontCopyFields()`, más `codigorect` e `idfacturarect`). La de una 01 pasa a 04, y las de una 31 y una 33 pasan a 34. Toman un número nuevo y no heredan código, firma ni código de seguridad. Con `ncfcodigomodificacionr`, la 34 guarda el código elegido. Una 33 indicada expresamente que copie el número de la original 31 también se limpia y toma número nuevo.
+  9. **Código inactivo:** con el código guardado desactivado, `renderField()` lo ofrece seleccionado en 33 y 34, y al volver a guardar con él se conserva. Otro código inactivo que el documento no tenga no aparece.
+- Además:
+  - Se ejecuta `toggleNotaDebitoFields()` con los cambios 33 → 34, 34 → 33, 34 → 04 y 04 → 34, y se comprueban visibilidad y valores. Si el entorno no permite ejecutar JavaScript, se informa y lo comprueba T14 en el navegador.
+  - Pasa todo `Test/main`.
+  - Informa de lo que no pudo ejecutar.
+
+### T13 · Versión 1.42 y registro de cambios
+- Agente: fs-desarrollador (el guardián no permite a fs-documentador escribir estos archivos; ver T08 en `ESTADO.md`)
+- Depende de: T12
+- Complejidad: normal
+- Archivos: facturascripts.ini, CHANGELOG-1.42.md (nuevo), README.md, mkdocs.yml
+- Hecha cuando:
+  - `version = 1.42`. `min_version` no cambia.
+  - `CHANGELOG-1.42.md` sigue el formato del de la 1.41, recoge las tres correcciones (código en el 34, en ventas y compras; primer guardado de la nota 33 de venta; código inactivo en el selector) y avisa de que los datos ya borrados no se recuperan solos.
+  - `README.md` indica la 1.42 y enlaza a su registro de cambios.
+  - `mkdocs.yml` añade al menú «Versión 1.42: código de modificación en las notas» (`novedades/version-1-42.md`), con su traducción «Version 1.42: modification code on notes», y conserva las anteriores.
+  - Solo se afirma lo que confirmaron las pruebas.
+
+### T14 · Documentar el código de modificación en las notas
+- Agente: fs-documentador
+- Depende de: T12
+- Complejidad: normal
+- Archivos: docs/facturas/notas, docs/referencia/codigos-modificacion, docs/referencia/limitaciones, docs/desarrollo/javascript, docs/index y docs/novedades/version-1-42 (nueva), cada una en `.es.md` y `.en.md`; docs/assets/img/nota-credito-34.png
+- Hecha cuando, en español e inglés:
+  - Se explica que el código se elige en *Nueva devolución* y que, en el 34, también se ve y se puede cambiar en la factura mientras sea editable. *Factura a Modificar* sigue siendo solo del 33, y el 04 no lleva código.
+  - Ya no queda ninguna frase que diga que los dos selectores aparecen solo con el tipo 33.
+  - La página de códigos explica que un código desactivado deja de ofrecerse en la factura, pero se sigue mostrando y se conserva en los documentos que ya lo tienen.
+  - Las novedades explican las tres correcciones y qué hacer al actualizar: revisar las notas 34 guardadas desde la pantalla (ventas y compras) y las notas 33 de venta creadas con una versión anterior. Las 34 pueden haber perdido el código; las 33, también los otros datos que confirme el caso 7 de T12. El plugin no los recupera solo.
+  - Las portadas indican la 1.42 y enlazan a sus novedades. La versión de FacturaScripts que citan es la que se probó en T12.
+  - La captura de la nota 34 muestra el selector con un código. Al hacerla se comprueba en el navegador que, al guardar y recargar la nota, el código sigue ahí.
+
+### T15 · Auditoría de seguridad de la 1.42
+- Agente: fs-auditor
+- Depende de: T10, T11, T12, T13, T14, T16, T17
+- Complejidad: alta
+- Archivos: specs/auditorias/1.42.md (nuevo)
+- Hecha cuando: el informe cubre los cambios desde la 1.41 y revisa en especial que el código recibido se valide contra los permitidos, que el formulario de una nota 34 no pueda cambiar su factura original, que ninguna devolución evite la limpieza y repita el NCF de la original (T16) y que el HTML del selector salga escapado. No quedan hallazgos críticos ni altos. Si se cambia código por ella, se repiten T12 y T15.
+
+La etiqueta, el ZIP, el envío a GitHub y la publicación de la 1.42 también son de Joe.

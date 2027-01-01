@@ -43,7 +43,7 @@ En el formulario **Nueva devolución**:
 | **Serie** | Por defecto *Rectificativas*. |
 | **Tipo de Comprobante** | Se propone 04 para facturas físicas y 34 para electrónicas. |
 | **Tipo de Anulación** | Motivo, por defecto *Devolución de Productos*. |
-| **Código de Modificación** | Qué corrige la nota: 1, 2 o 3. Ver [códigos](../referencia/codigos-modificacion.md). |
+| **Código de Modificación** | Qué corrige la nota: 1, 2 o 3. Solo se guarda en la nota 34; con el 04 se descarta. Ver [códigos](../referencia/codigos-modificacion.md). |
 | **Fecha de Firma / Código de Seguridad** | Datos de la e-CF, cuando la emite otro sistema. |
 | **A devolver** | Cantidad por línea. Con *Seleccionar → Todo* se devuelve la factura completa. |
 
@@ -68,8 +68,32 @@ cliente y consumía un NCF B01.
 
 ![Nota de débito electrónica 33 con factura a modificar](../assets/img/nota-debito-33.png)
 
-Los selectores solo se muestran cuando el tipo es 33 y se limpian si cambia a otro tipo. El plugin valida al guardar
-que la factura pertenezca al mismo cliente y empresa, y que no sea el propio documento.
+El plugin valida al guardar que la factura pertenezca al mismo cliente y empresa, y que no sea el propio documento.
+
+Al guardar por primera vez una nota de débito 33 de venta con la factura a modificar ya elegida, el plugin conserva el
+código, el tipo de pago, el tipo de movimiento, la fecha de firma y el código de seguridad.
+
+### Cambiar el tipo a mano
+
+El selector **Código de Modificación** aparece con los tipos 33 y 34; **Factura a Modificar** aparece solo con el 33.
+Al cambiar el tipo en la factura, cada selector que queda oculto se vacía, y el que sigue visible conserva su valor:
+
+| Cambio | Factura a modificar | Código de modificación |
+|--------|---------------------|------------------------|
+| 33 → 34 | Se oculta y se vacía | Se conserva |
+| 34 → 33 | Aparece vacía | Se conserva |
+| 34 → 04 | Sigue oculta | Se oculta y se vacía |
+| 04 → 34 | Sigue oculta | Aparece vacío |
+
+En una nota 34 el código también se ve en la factura y se puede cambiar mientras la nota sea editable. La factura
+original de una nota 34 no se cambia desde el formulario: la pone la devolución.
+
+## Devoluciones de compra
+
+La pestaña **Devoluciones** de una factura de compra funciona igual. Sin otro tipo, propone el 04. El código de
+modificación se guarda solo si el tipo es 34; con el 04 se descarta. Al guardar, la nota queda enlazada a la factura
+original, con su vencimiento, su tipo de pago y su tipo de movimiento. En la prueba de la versión 1.42, el campo NCF de
+la nota quedó vacío al guardar.
 
 ## Dónde se reporta
 

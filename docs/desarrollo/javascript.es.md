@@ -11,7 +11,7 @@ siguen siendo globales.
 | `fsrd-core.js` | Espacio de nombres, textos, `fsRD.post()`, escape de HTML, fechas y detección de venta o compra. | `logConsole` (compatibilidad) |
 | `fsrd-ncf.js` | Verificación de correlativo, verificación del NCF del proveedor y cambio de cliente. | `verificarCorrelativoNCF`, `purchasesNCFVerify` |
 | `fsrd-ecf.js` | Lectura del XML del e-CF, vista previa en modal y copia al formulario. | `btnParseClick`, `enableParseIfReady`, `useEcfXMLData` |
-| `fsrd-taxes.js` | Campos de nota de débito, selector con búsqueda del ISC y monto manual de ISC. | `toggleNotaDebitoFields` |
+| `fsrd-taxes.js` | Campos de nota de débito, código de modificación (33 y 34), selector con búsqueda del ISC y monto manual de ISC. | `toggleNotaDebitoFields` |
 | `CommonModals.js` | Modales Bootstrap genéricos. | `executeModal` y auxiliares |
 | `BusquedaRNCDGII.js` | Consulta de RNC en clientes y proveedores. | `btnVerificarRNC`, `usarInformacionDGII` |
 

@@ -62,7 +62,7 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
                     $model->idfacturarect = $facturaModificada->idfactura;
                     $model->codigorect = $facturaModificada->codigo;
                 }
-            } else {
+            } elseif (!self::mostrarCodigoModificacion($model)) {
                 $model->ncfcodigomodificacion = null;
             }
             if (!in_array($model->ncfcodigomodificacion, NCFModificacion::codigosPorTipoComprobante($model->tipocomprobante), true)) {
@@ -253,6 +253,14 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
             . '</div>';
     }
 
+    /**
+     * Notas electrónicas que llevan código de modificación: débito (33) y crédito (34).
+     */
+    private static function mostrarCodigoModificacion(PurchaseDocument $model): bool
+    {
+        return in_array($model->tipocomprobante, ['33', '34'], true);
+    }
+
     private static function mostrarNotaDebito(PurchaseDocument $model): bool
     {
         return $model->tipocomprobante === '33';
@@ -260,14 +268,16 @@ class PurchasesFooterHTMLMod implements PurchasesModInterface
 
     private static function ncfCodigoModificacion(Translator $i18n, PurchaseDocument $model): string
     {
-        $display = self::mostrarNotaDebito($model) ? '' : ' d-none';
+        $display = self::mostrarCodigoModificacion($model) ? '' : ' d-none';
         $codigos = NCFModificacion::codigosPorTipoComprobante('33');
         $options = ['<option value="">------</option>'];
-        foreach ((new NCFModificacion())->all([Where::eq('estado', true)], ['codigo' => 'ASC']) as $row) {
-            if (!in_array($row->codigo, $codigos, true)) {
+        foreach ((new NCFModificacion())->all([], ['codigo' => 'ASC']) as $row) {
+            // un código inactivo solo se ofrece si es el del documento, para no perderlo al volver a guardar
+            $guardado = $row->codigo === $model->ncfcodigomodificacion;
+            if (!in_array($row->codigo, $codigos, true) || (!$row->estado && !$guardado)) {
                 continue;
             }
-            $selected = ($row->codigo === $model->ncfcodigomodificacion) ? ' selected=""' : '';
+            $selected = $guardado ? ' selected=""' : '';
             $options[] = '<option value="' . Tools::noHtml($row->codigo) . '"' . $selected . '>'
                 . $row->codigo . ' - ' . Tools::noHtml($row->descripcion) . '</option>';
         }

@@ -16,7 +16,7 @@
 
 /**
  * Campos de impuestos y notas en los documentos: selector con búsqueda para el ISC, monto manual
- * en compras y campos de la nota de débito electrónica. Requiere fsrd-core.js.
+ * en compras y campos de las notas de débito y crédito electrónicas. Requiere fsrd-core.js.
  */
 (function (window, $) {
     'use strict';
@@ -25,21 +25,26 @@
     const ISC_PENDING = 'select[data-isc-select]:not(.select2-hidden-accessible)';
 
     /**
-     * Muestra «Factura a modificar» y «Código de modificación» solo para el tipo 33.
+     * Muestra «Factura a modificar» solo para el tipo 33 (nota de débito) y «Código de
+     * modificación» para los tipos 33 y 34 (nota de débito y de crédito). Cada selector se vacía
+     * solo cuando queda oculto.
      * @param {string} tipoComprobante
      */
     function toggleNotaDebitoFields(tipoComprobante) {
-        const isDebitNote = tipoComprobante === '33';
-        ['divIdFacturaRect', 'divNcfCodigoModificacion'].forEach(function (id) {
-            const element = document.getElementById(id);
+        const fields = [
+            {id: 'divIdFacturaRect', name: 'idfacturarect', visible: tipoComprobante === '33'},
+            {id: 'divNcfCodigoModificacion', name: 'ncfcodigomodificacion', visible: ['33', '34'].includes(tipoComprobante)}
+        ];
+        fields.forEach(function (field) {
+            const element = document.getElementById(field.id);
             if (element) {
-                element.classList.toggle('d-none', !isDebitNote);
+                element.classList.toggle('d-none', !field.visible);
+            }
+            if (!field.visible) {
+                document.querySelectorAll('select[name="' + field.name + '"]')
+                    .forEach(function (select) { select.value = ''; });
             }
         });
-        if (!isDebitNote) {
-            document.querySelectorAll("select[name='idfacturarect'], select[name='ncfcodigomodificacion']")
-                .forEach(function (select) { select.value = ''; });
-        }
     }
 
     /**
