@@ -142,11 +142,29 @@ class FacturaCliente
         };
     }
 
+    /**
+     * Antes de guardar: limpia los datos fiscales heredados por una devolución nueva, asigna el NCF del rango si
+     * la factura no tiene número y valida las notas de crédito y de débito.
+     *
+     * Una nota de débito (33) nueva conserva sus datos si no tiene número o si es distinto del de la factura que
+     * modifica. La devolución de una nota 33 también llega con tipo 33, pero con el número copiado: se limpia.
+     *
+     * @return Closure devuelve false, e impide guardar, si no existe el cliente, si no hay un rango disponible para
+     *                 el tipo de comprobante o si la nota no es válida
+     */
     public function saveBefore(): Closure
     {
         return function () {
             if (null !== $this->codigorect && $this->idfactura === null) {
-                $this->cleanRefundData();
+                $notaDebito = $this->tipocomprobante === '33';
+                if ($notaDebito && !empty($this->numeroncf)) {
+                    // sin la factura original no se puede saber si el número es copiado
+                    $original = \FacturaScripts\Dinamic\Model\FacturaCliente::find($this->idfacturarect);
+                    $notaDebito = $original && $original->numeroncf !== $this->numeroncf;
+                }
+                if (!$notaDebito) {
+                    $this->cleanRefundData();
+                }
             }
             $cliente = new Cliente();
             $actualCliente = $cliente::find($this->codcliente);
