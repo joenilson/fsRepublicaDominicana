@@ -418,8 +418,13 @@ final class NCFRangoMultiempresaTest extends TestCase
         $this->assertIsArray($respuesta, 'respuesta no válida: ' . $salida);
         $this->assertIsArray($respuesta['existe'], 'no devuelve rangos');
         $this->assertCount(1, $respuesta['existe']);
-        $this->assertSame($idempresa, (int)$respuesta['existe'][0]['idempresa']);
-        $this->assertSame($this->rangos[$idempresa . '-' . $tipo]->id, (int)$respuesta['existe'][0]['id']);
+        // solo llega el vencimiento, distinto en cada empresa: identifica de cuál es el rango
+        $this->assertSame(['fechavencimiento'], array_keys($respuesta['existe'][0]));
+        $this->assertNotSame(self::VENCE_A, self::VENCE_B);
+        $this->assertSame(
+            $idempresa === $this->idA ? self::VENCE_A : self::VENCE_B,
+            date('Y-m-d', strtotime($respuesta['existe'][0]['fechavencimiento']))
+        );
     }
 
     private function cliente(string $tipo)
