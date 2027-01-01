@@ -18,6 +18,8 @@
 | T16 | hecha | 1 | Aprobada por Joe (D4). El guardián bloqueó dos órdenes del tester a las 12:10 (fuera de rol) |
 | T17 | hecha | 1 | Aprobada por Joe (D5) |
 
+PR #11 abierto (1.42), sin CI en PR; lo fusiona Joe.
+
 Reporte de Joe (2027-01-01): E330000000002 sin firmar, `buyer_rnc_required:cifnif`. La cédula del cliente y de la nota tiene 10 dígitos (se admiten 9 u 11): es un dato. Pendiente de Joe si se cambia algo en feRepublicaDominicana.
 
 Pruebas finales: Test/main 269/269, con y sin FeRepublicaDominicana (PostgreSQL, núcleo 2026.95). Sin probar: PDF real, MySQL, navegador, asientos de la segunda empresa.
