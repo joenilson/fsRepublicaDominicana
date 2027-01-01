@@ -12,7 +12,7 @@
 
 Pruebas finales: Test/main 269/269, con y sin FeRepublicaDominicana (PostgreSQL, núcleo 2026.95). Sin probar: PDF real, MySQL, navegador, asientos de la segunda empresa.
 Pendiente antes de publicar: revisar que el ZIP no lleve `.env`, `.claude/` ni `.wolf/`.
-Fallo previo en master, fuera de alcance: en PostgreSQL no se guarda un Cliente/Proveedor nuevo sin asignar ncftipopago (Test/diagnostico).
+Joe: exigir ncftipopago en Cliente/Proveedor es un requisito de la DGII, no un fallo. No se cambia (Test/diagnostico queda fuera de Test/main).
 El guardián bloqueó órdenes fuera de rol (consultas del desarrollador, podman del tester; sed, sustituciones, opciones de commit, consultas de gh/git y `git add` de un .env del orquestador); no se rodearon.
 Los cambios previos de Joe entraron en `0c76213` (.gitignore) y `adfae4d` (Test/release/.env, confirmado por él).
 Decisiones de Joe: D1 solo documentar; D2 se corrige en esta rama; D3 versión 1.41; corregir los cinco hallazgos de la auditoría.
