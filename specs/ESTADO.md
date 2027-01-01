@@ -11,10 +11,10 @@
 | T09 | hecha | 2 | APTA en `7f988c0`. Informe en specs/auditorias/1.41.md |
 | T10 | hecha | 1 | Rama fix/codigo-modificacion-nota-credito (1.42) |
 | T11 | hecha | 1 | Sin ejecutar; la prueba T12 |
-| T12 | en curso | 2 | 34 correcto. 115/118: falla el primer guardado de una 33 con factura (ya en master, `cleanRefundData`). JS sin ejecutar. Esperando a Joe |
-| T13 | pendiente | 0 | |
-| T14 | pendiente | 0 | |
-| T15 | pendiente | 0 | |
+| T12 | probada | 2 | Test/main 401/401. JS sin ejecutar: lo comprueba T14 en el navegador |
+| T13 | documentada | 1 | |
+| T14 | documentada | 2 | Retomada por límite de turnos. Comprobado en navegador: a) a d). Dejó notas de prueba en fs2025beta |
+| T15 | en curso | 1 | |
 | T16 | hecha | 1 | Aprobada por Joe (D4). El guardián bloqueó dos órdenes del tester a las 12:10 (fuera de rol) |
 | T17 | hecha | 1 | Aprobada por Joe (D5) |
 
