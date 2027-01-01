@@ -1,17 +1,19 @@
 | Tarea | Estado | Intentos | Notas |
 |---|---|---|---|
-| T01 | hecha | 1 | Sin ejecutar. El hook de fs-dev reordenó los 8 PHP; contenido revisado |
-| T02 | hecha | 1 | Sin ejecutar |
+| T01 | probada | 1 | El hook de fs-dev reordena las clases PHP que se editan |
+| T02 | hecha | 1 | Sin prueba en navegador |
 | T05 | hecha | 1 | Fallo reproducido: 2 números por compra. Entorno Podman en Test/entorno-pruebas (FS_PRUEBAS) |
 | T06 | probada | 1 | |
-| T03 | probada | 1 | Test/main 199/199; multiempresa 96/96 con FeRepublicaDominicana; casos 1 y 2 fallan con master. Sin probar: navegador, MySQL, asientos de la segunda empresa |
-| T04 | pendiente | 0 | |
-| T07 | hecha | 1 | `f443dc6` |
-| T08 | en curso | 1 | El guardián bloquea a fs-documentador en README, mkdocs.yml y CHANGELOG: los escribe fs-desarrollador; docs/ hecho |
-| T09 | pendiente | 0 | |
+| T03 | probada | 1 | Multiempresa en una instalación; casos 1 y 2 fallan con master |
+| T04 | documentada | 1 | |
+| T07 | hecha | 1 | Versión 1.41 |
+| T08 | documentada | 1 | README, mkdocs.yml y CHANGELOG los escribió fs-desarrollador: el guardián no se los permite a fs-documentador |
+| T09 | hecha | 2 | APTA en `7f988c0`. Informe en specs/auditorias/1.41.md |
 
-Commits: `a9a0fd8` (fix, T01/T02/T06), `9ec46a0` (pruebas, T03/T05). El guardián bloqueó órdenes fuera de rol (consultas del desarrollador, podman del tester, sed y opciones de commit del orquestador); no se rodearon.
+Pruebas finales: Test/main 269/269, con y sin FeRepublicaDominicana (PostgreSQL, núcleo 2026.95). Sin probar: PDF real, MySQL, navegador, asientos de la segunda empresa.
+Pendiente antes de publicar: revisar que el ZIP no lleve `.env`, `.claude/` ni `.wolf/`.
 Fallo previo en master, fuera de alcance: en PostgreSQL no se guarda un Cliente/Proveedor nuevo sin asignar ncftipopago (Test/diagnostico).
-
-Previos en el árbol, del usuario, fuera de los commits: `.gitignore` y `Test/release/.env` (borrado).
-Decisiones de Joe: D1 solo documentar; D2 se corrige en esta rama; D3 versión 1.41. El planificador las está pasando a tareas.
+El guardián bloqueó órdenes fuera de rol (consultas del desarrollador, podman del tester; sed, sustituciones, opciones de commit, consultas de gh/git y `git add` de un .env del orquestador); no se rodearon.
+Los cambios previos de Joe entraron en `0c76213` (.gitignore) y `adfae4d` (Test/release/.env, confirmado por él).
+Decisiones de Joe: D1 solo documentar; D2 se corrige en esta rama; D3 versión 1.41; corregir los cinco hallazgos de la auditoría.
+PR: pendiente de abrir; lo fusiona Joe (cambio de versión).
