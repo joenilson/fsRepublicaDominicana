@@ -34,17 +34,24 @@ Ver [facturas de compra](../facturas/compras.es.md#comprobantes-que-emite-su-emp
    - Las facturas que recibieron números de los rangos de **otra empresa**. El plugin no las corrige solo.
    - Los **números que se saltaron en las compras de emisión propia**, porque cada guardado consumía uno. El plugin
      tampoco los recupera ni los reasigna.
+5. Si el catálogo de tipos de pago quedó vacío con una versión anterior, pulse de nuevo **Restaurar datos originales**.
 
 !!! warning
     La actualización no cambia los números ya asignados. Si una venta no se guarda después de cargar los rangos, es
     porque su número ya lo usa otra factura de la misma empresa: ajuste el correlativo del rango. Ver
     [errores comunes](../referencia/errores-comunes.es.md#la-venta-no-se-guarda-porque-el-ncf-ya-existe).
 
+## Otras mejoras
+
+- **Restaurar datos originales** de los tipos de pago ya funciona. Antes podía dejar el catálogo vacío.
+- Los cuatro catálogos ya no quedan a medias si la restauración falla.
+- Mejoras de seguridad.
+
 ## Cómo se comprobó
 
 Las pruebas de `Test/main` pasaron con FacturaScripts 2026.95, PHP 8.2 y PostgreSQL. Cubren varias empresas en una misma
-instalación, con series B y E, y el número de las compras de emisión propia al guardarlas de nuevo. No se probó con
-MySQL.
+instalación, con series B y E, y el número de las compras de emisión propia al guardarlas de nuevo. También pasaron las
+pruebas de restaurar datos originales. No se probó con MySQL.
 
 ---
 

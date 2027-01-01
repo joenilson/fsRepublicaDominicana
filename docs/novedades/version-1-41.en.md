@@ -35,16 +35,24 @@ See [purchase invoices](../facturas/compras.en.md#receipts-issued-by-your-compan
    - Invoices that received numbers from the ranges of **another company**. The plugin does not correct them on its own.
    - The **numbers skipped in own-issue purchases**, because each save used one. The plugin does not recover or
      reassign them either.
+5. If the payment types catalog was left empty by an earlier version, click **Restore original data** again.
 
 !!! warning
     The update does not change numbers already assigned. If a sale does not save after loading the ranges, another
     invoice of the same company already uses its number: adjust the range's counter. See
     [common errors](../referencia/errores-comunes.en.md#the-sale-is-not-saved-because-the-ncf-already-exists).
 
+## Other improvements
+
+- **Restore original data** for payment types now works. Before, it could leave the catalog empty.
+- The four catalogs no longer end up half-done if the restore fails.
+- Security improvements.
+
 ## How it was verified
 
 The `Test/main` tests passed with FacturaScripts 2026.95, PHP 8.2 and PostgreSQL. They cover several companies in one
-installation, with B and E series, and the number of own-issue purchases when saved again. Not tested with MySQL.
+installation, with B and E series, and the number of own-issue purchases when saved again. The restore-original-data
+tests also passed. Not tested with MySQL.
 
 ---
 
